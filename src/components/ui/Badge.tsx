@@ -1,21 +1,24 @@
 import type { ReactNode } from 'react';
 
-interface BadgeProps {
+interface Props {
   children: ReactNode;
-  variant?: 'sage' | 'lime' | 'olive' | 'dark' | 'muted';
+  variant?: 'olive' | 'sage' | 'muted' | 'pine' | 'lime' | 'dark';
+  className?: string;
 }
 
-export const Badge = ({ children, variant = 'sage' }: BadgeProps) => {
-  const variants = {
-    sage: 'bg-sage-light text-sage-dark',
-    lime: 'bg-lime/60 text-dark',
-    olive: 'bg-olive/15 text-olive',
-    dark: 'bg-dark text-white',
-    muted: 'bg-gray-100 text-gray-600',
-  };
+const variants: Record<NonNullable<Props['variant']>, string> = {
+  olive: 'bg-[#EAF3D7] text-[#4F623B]',
+  sage: 'bg-[#DCE8D5] text-[#173F35]',
+  muted: 'bg-[#EEF1EC] text-[#65756F]',
+  pine: 'bg-[#173F35] text-white',
+  lime: 'bg-[#EAF3D7] text-[#5A7137]',
+  dark: 'bg-[#173F35] text-white',
+};
+
+export const Badge = ({ children, variant = 'olive', className = '' }: Props) => {
   return (
     <span
-      className={`inline-block px-3 py-1 rounded-full text-xs font-semibold tracking-tight ${variants[variant]}`}
+      className={`inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-bold tracking-wide ${variants[variant]} ${className}`}
     >
       {children}
     </span>

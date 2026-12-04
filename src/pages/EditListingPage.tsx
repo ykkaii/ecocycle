@@ -49,7 +49,7 @@ export const EditListingPage = () => {
   if (error || !data) {
     return (
       <div className="max-w-2xl mx-auto px-4 sm:px-6 py-16 text-center">
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-dark mb-4 tracking-tight">
+        <h1 className="text-2xl sm:text-3xl font-bold text-dark mb-4 tracking-tight">
           Объявление не найдено
         </h1>
         <Link to="/profile">
@@ -63,7 +63,7 @@ export const EditListingPage = () => {
   if (ownerId !== user.id) {
     return (
       <div className="max-w-2xl mx-auto px-4 sm:px-6 py-16 text-center">
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-dark mb-4 tracking-tight">
+        <h1 className="text-2xl sm:text-3xl font-bold text-dark mb-4 tracking-tight">
           Нет доступа
         </h1>
         <p className="text-text mb-8">Вы можете редактировать только свои объявления.</p>
@@ -76,7 +76,7 @@ export const EditListingPage = () => {
 
   return (
     <div className="max-w-2xl mx-auto px-4 sm:px-6 py-6 md:py-8">
-      <h1 className="text-2xl sm:text-3xl font-extrabold text-dark mb-5 md:mb-6 tracking-tight">
+      <h1 className="text-2xl sm:text-3xl font-bold text-dark mb-5 md:mb-6 tracking-tight">
         Редактирование объявления
       </h1>
       <ListingForm mode="edit" initialData={data} />

@@ -1,32 +1,69 @@
-# React + TypeScript + Vite
+# ЭкоЦикл
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Платформа замкнутого цикла переработки отходов АПК (рисовая солома, свекловичный жом, коровяк) в биоразлагаемую продукцию.
 
-Currently, two official plugins are available:
+## О проекте
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+ЭкоЦикл соединяет:
+- **Производителей сырья** — аграрии размещают предложения по отходам
+- **Переработчиков** — покупают сырьё и выпускают биоразлагаемые изделия
+- **Покупателей** — приобретают экологичную продукцию
+- **Пункты приёма** — принимают использованные изделия для повторной переработки
 
-## React Compiler
+### Основные разделы
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+| Раздел | Описание |
+|--------|----------|
+| **Главная** | Описание платформы, цикл работы, пошаговая инструкция |
+| **Сырьё** | Каталог сырья с фильтрами и поиском |
+| **Продукция** | Каталог готовых биоразлагаемых изделий |
+| **Переработка** | Карта и список пунктов приёма, заявки на переработку |
+| **Профиль** | Личные объявления, заявки, настройки |
+| **Админка** | Управление (для администраторов) |
 
-## Expanding the Oxlint configuration
+## Технологии
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
+- React 19 + TypeScript
+- Vite
+- Tailwind CSS
+- Supabase (auth + data)
+- React Router
+- Leaflet (карты)
+- Lucide React (иконки)
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+## Запуск
+
+```bash
+# Установка зависимостей
+npm install
+
+# Переменные окружения (.env)
+# VITE_SUPABASE_URL=...
+# VITE_SUPABASE_ANON_KEY=...
+
+# Режим разработки
+npm run dev
+
+# Сборка
+npm run build
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## Цветовая палитра
+
+Сохранена оригинальная эко-палитра:
+- **cream** `#F7F9F4` — фон
+- **sage** `#7CA982` — основной акцент
+- **sage-dark** `#5D8B65` — hover
+- **sage-light** `#E8F0E3` — мягкие фоны
+- **dark** `#1A2419` — заголовки
+- **text** `#5A6354` — основной текст
+
+## Интерфейс
+
+Обновлённый дизайн:
+- Современная типографика и иерархия
+- Glass-эффект в шапке
+- Чёткие карточки и тени
+- Полная инструкция на главной странице
+- Адаптивная вёрстка
+- Сохранена вся функциональность

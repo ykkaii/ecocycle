@@ -39,7 +39,7 @@ export const LoginPage = () => {
   return (
     <div className="max-w-md mx-auto px-6 py-16">
       <Card hover={false}>
-        <h1 className="text-3xl font-extrabold text-dark mb-2 text-center tracking-tight">
+        <h1 className="text-3xl font-bold text-dark mb-2 text-center tracking-tight">
           Вход
         </h1>
         <p className="text-sm text-muted text-center mb-8">

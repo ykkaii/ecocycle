@@ -1,51 +1,97 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { ArrowLeft, MapPin, Package, Calendar, Send, MessageSquare } from 'lucide-react';
+import { ArrowLeft, MapPin, Package, Calendar, ShoppingCart, Mail, Star } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { Badge } from '../components/ui/Badge';
-import { Input } from '../components/ui/Input';
-import { StarRating } from '../components/features/StarRating';
+import { RatingStars, demoRatingFromId } from '../components/ui/RatingStars';
+import { DemoCheckout } from '../components/features/DemoCheckout';
 import { fetchRawMaterialById, fetchProductById } from '../lib/api';
-import {
-  createDeal,
-  createReview,
-  getReviewsForItem,
-  getAverageRating,
-} from '../lib/deals';
-import { useAuth } from '../context/AuthContext';
-import { formatPricePer, formatVolume, formatMonths, formatPrice, formatDate } from '../utils/format';
+import { getReviewsForItem } from '../data/reviews';
+import { formatPricePer, formatVolume, formatMonths, formatPrice } from '../utils/format';
 import type { RawMaterial, Product, Review } from '../types';
+import { useAuth } from '../context/AuthContext';
+import { canBuy } from '../lib/roles';
+
+const contactSeller = (email: string | null | undefined, subject: string) => {
+  if (!email) {
+    alert(
+      'У продавца не указан email. Свяжитесь через другие каналы или попробуйте позже.'
+    );
+    return;
+  }
+  const mailSubject = encodeURIComponent(`Запрос по объявлению: ${subject}`);
+  const mailBody = encodeURIComponent(
+    `Здравствуйте!\n\nМеня заинтересовало ваше объявление "${subject}" на платформе ЭкоЦикл.\n\nС уважением`
+  );
+  window.location.href = `mailto:${email}?subject=${mailSubject}&body=${mailBody}`;
+};
+
+const ReviewsBlock = ({ itemId }: { itemId: string }) => {
+  const reviews: Review[] = getReviewsForItem(itemId);
+  const fallback = demoRatingFromId(itemId);
+
+  if (reviews.length === 0) {
+    return (
+      <section className="mt-12 pt-10 border-t border-[#DDE5D8]">
+        <h2 className="text-xl font-bold text-dark mb-2">Отзывы</h2>
+        <p className="text-sm text-muted mb-3">
+          Пока нет текстовых отзывов. Средняя оценка (демо): {fallback.rating} ·{' '}
+          {fallback.reviewCount} оценок
+        </p>
+        <RatingStars rating={fallback.rating} reviewCount={fallback.reviewCount} size="md" />
+      </section>
+    );
+  }
+
+  const avg =
+    Math.round((reviews.reduce((s, r) => s + r.rating, 0) / reviews.length) * 10) / 10;
+
+  return (
+    <section className="mt-12 pt-10 border-t border-[#DDE5D8]">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <h2 className="text-xl font-bold text-dark">Отзывы</h2>
+        <RatingStars rating={avg} reviewCount={reviews.length} size="md" />
+      </div>
+      <div className="space-y-4">
+        {reviews.map((r) => (
+          <div
+            key={r.id}
+            className="bg-[#F6F7F1]/60 border border-[#DDE5D8] rounded-[28px] p-4 md:p-5"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <span className="font-semibold text-dark text-sm">{r.authorName}</span>
+              <span className="text-xs text-muted">
+                {new Date(r.createdAt).toLocaleDateString('ru-RU')}
+              </span>
+            </div>
+            <div className="flex items-center gap-0.5 mb-2">
+              {[1, 2, 3, 4, 5].map((n) => (
+                <Star
+                  key={n}
+                  className={`w-3.5 h-3.5 ${
+                    n <= r.rating ? 'text-amber-400 fill-amber-400' : 'text-line'
+                  }`}
+                  strokeWidth={1.5}
+                />
+              ))}
+            </div>
+            <p className="text-sm text-text leading-relaxed">{r.comment}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+};
 
 export const ProductPage = () => {
+  const { profile } = useAuth();
   const { id } = useParams();
-  const { user, profile } = useAuth();
-
   const [rawItem, setRawItem] = useState<RawMaterial | null>(null);
   const [productItem, setProductItem] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
-
-  // Заявка
-  const [showDealForm, setShowDealForm] = useState(false);
-  const [dealVolume, setDealVolume] = useState('');
-  const [dealMessage, setDealMessage] = useState('');
-  const [dealSending, setDealSending] = useState(false);
-  const [dealSuccess, setDealSuccess] = useState(false);
-  const [dealError, setDealError] = useState('');
-
-  // Отзывы
-  const [reviews, setReviews] = useState<Review[]>([]);
-  const [avgRating, setAvgRating] = useState({ average: 0, count: 0 });
-  const [reviewRating, setReviewRating] = useState(5);
-  const [reviewText, setReviewText] = useState('');
-  const [reviewSending, setReviewSending] = useState(false);
-  const [reviewSuccess, setReviewSuccess] = useState(false);
-
-  const loadReviews = (kind: 'raw' | 'product', itemId: string) => {
-    setReviews(getReviewsForItem(kind, itemId));
-    setAvgRating(getAverageRating(kind, itemId));
-  };
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
 
   useEffect(() => {
     if (!id) return;
@@ -60,8 +106,6 @@ export const ProductPage = () => {
         setRawItem(raw);
         setProductItem(product);
         if (!raw && !product) setNotFound(true);
-        else if (raw) loadReviews('raw', raw.id);
-        else if (product) loadReviews('product', product.id);
       } catch {
         setNotFound(true);
       } finally {
@@ -71,88 +115,9 @@ export const ProductPage = () => {
     load();
   }, [id]);
 
-  const handleCreateDeal = async () => {
-    if (!user || !profile) {
-      setDealError('Войдите, чтобы отправить заявку');
-      return;
-    }
-    const volume = Number(dealVolume);
-    if (!volume || volume <= 0) {
-      setDealError('Укажите корректный объём');
-      return;
-    }
-
-    setDealSending(true);
-    setDealError('');
-    try {
-      if (rawItem) {
-        createDeal({
-          itemKind: 'raw',
-          itemId: rawItem.id,
-          itemTitle: rawItem.title,
-          buyerId: user.id,
-          buyerName: profile.name,
-          buyerEmail: profile.email,
-          sellerId: rawItem.sellerId,
-          sellerName: rawItem.sellerName || 'Продавец',
-          volume,
-          pricePerUnit: rawItem.pricePerTon,
-          message: dealMessage || undefined,
-        });
-      } else if (productItem) {
-        createDeal({
-          itemKind: 'product',
-          itemId: productItem.id,
-          itemTitle: productItem.title,
-          buyerId: user.id,
-          buyerName: profile.name,
-          buyerEmail: profile.email,
-          sellerId: productItem.manufacturerId,
-          sellerName: productItem.manufacturerName || 'Производитель',
-          volume,
-          pricePerUnit: productItem.price,
-          message: dealMessage || undefined,
-        });
-      }
-      setDealSuccess(true);
-      setShowDealForm(false);
-      setDealVolume('');
-      setDealMessage('');
-    } catch {
-      setDealError('Не удалось отправить заявку');
-    } finally {
-      setDealSending(false);
-    }
-  };
-
-  const handleCreateReview = () => {
-    if (!user || !profile) return;
-    if (!reviewText.trim()) return;
-
-    setReviewSending(true);
-    try {
-      const kind = rawItem ? 'raw' : 'product';
-      const itemId = rawItem?.id || productItem?.id || '';
-      createReview({
-        itemKind: kind,
-        itemId,
-        authorId: user.id,
-        authorName: profile.name,
-        rating: reviewRating,
-        text: reviewText,
-      });
-      loadReviews(kind, itemId);
-      setReviewSuccess(true);
-      setReviewText('');
-      setReviewRating(5);
-    } finally {
-      setReviewSending(false);
-    }
-  };
-
   if (loading) {
     return (
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-16 text-center text-muted">
+      <div className="mx-auto max-w-[1360px] px-5 lg:px-10 py-16 text-center text-muted">
         Загрузка...
       </div>
     );
@@ -160,13 +125,10 @@ export const ProductPage = () => {
 
   if (notFound) {
     return (
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-24 text-center">
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-dark mb-4 tracking-tight">
+      <div className="mx-auto max-w-[1360px] px-5 lg:px-10 py-24 text-center">
+        <h1 className="text-2xl sm:text-3xl font-bold text-dark mb-4 tracking-tight">
           Товар не найден
         </h1>
-        <p className="text-text mb-8">
-          Возможно, объявление было удалено или ссылка устарела.
-        </p>
         <Link to="/">
           <Button variant="outline">На главную</Button>
         </Link>
@@ -174,250 +136,218 @@ export const ProductPage = () => {
     );
   }
 
-  const isRaw = !!rawItem;
-  const item = rawItem || productItem!;
-  const sellerId = rawItem?.sellerId || productItem?.manufacturerId;
-  const isOwn = user && sellerId === user.id;
+  if (rawItem) {
+    const { rating, reviewCount } =
+      rawItem.rating != null
+        ? { rating: rawItem.rating, reviewCount: rawItem.reviewCount ?? 0 }
+        : demoRatingFromId(rawItem.id);
+
+    return (
+      <div className="mx-auto max-w-[1360px] px-5 lg:px-10 py-6 md:py-8">
+        <Link
+          to="/catalog/raw"
+          className="inline-flex items-center text-sm text-muted hover:text-sage transition-colors mb-6 md:mb-8"
+        >
+          <ArrowLeft className="w-4 h-4 mr-2" strokeWidth={2} />
+          Назад в каталог сырья
+        </Link>
+
+        <div className="grid md:grid-cols-2 gap-8 md:gap-12 lg:gap-16 items-start">
+          <div className="bg-[#F6F7F1] rounded-[28px] overflow-hidden border border-[#DDE5D8]">
+            <img
+              src={rawItem.imageUrl || 'https://placehold.co/800x600/E8F0E3/7CA982?text=ЭкоЦикл'}
+              alt={rawItem.title}
+              className="w-full aspect-[4/3] object-cover"
+            />
+          </div>
+
+          <div>
+            <Badge variant="sage">Сырьё</Badge>
+            <div className="mt-3 mb-3">
+              <RatingStars rating={rating} reviewCount={reviewCount} size="md" />
+            </div>
+            <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-dark tracking-tightest leading-tight mb-4">
+              {rawItem.title}
+            </h1>
+            <p className="text-base sm:text-lg text-text leading-relaxed mb-6">
+              {rawItem.description}
+            </p>
+            <div className="space-y-3 mb-6 pb-6 border-b border-[#DDE5D8]">
+              <div className="flex items-center gap-2.5 text-sm text-text">
+                <MapPin className="w-4 h-4 text-[#788B4A]" strokeWidth={2} />
+                {rawItem.location}
+              </div>
+              <div className="flex items-center gap-2.5 text-sm text-text">
+                <Package className="w-4 h-4 text-[#788B4A]" strokeWidth={2} />
+                Объём: {formatVolume(rawItem.volume)}
+              </div>
+            </div>
+
+            <Card hover={false} className="bg-[#F6F7F1] border-0">
+              <div className="text-3xl sm:text-4xl font-bold text-dark tracking-tightest mb-2">
+                {formatPricePer(rawItem.pricePerTon, 'т')}
+              </div>
+              <p className="text-sm text-muted mb-6">
+                Продавец:{' '}
+                <span className="text-text font-medium">{rawItem.sellerName}</span>
+              </p>
+              <div className="space-y-2">
+                {canBuy(profile?.role) ? (
+                  <Button fullWidth size="lg" onClick={() => setCheckoutOpen(true)}>
+                    <ShoppingCart className="w-4 h-4" />
+                    Купить
+                  </Button>
+                ) : (
+                  <p className="text-sm text-muted text-center">
+                    Покупка доступна ролям покупатель, производитель и поставщик
+                  </p>
+                )}
+                <Button
+                  fullWidth
+                  variant="outline"
+                  size="lg"
+                  onClick={() => contactSeller(rawItem.sellerEmail, rawItem.title)}
+                >
+                  <Mail className="w-4 h-4" />
+                  Написать продавцу
+                </Button>
+              </div>
+              <p className="text-xs text-muted mt-3 text-center">
+                После оплаты увидите зачисление продавцу и этапы доставки
+              </p>
+            </Card>
+          </div>
+        </div>
+
+        <ReviewsBlock itemId={rawItem.id} />
+
+        {checkoutOpen && (
+          <DemoCheckout
+            itemId={rawItem.id}
+            title={rawItem.title}
+            itemKind="raw"
+            sellerName={rawItem.sellerName ?? 'Продавец'}
+            sellerId={rawItem.sellerId}
+            unitPrice={rawItem.pricePerTon}
+            unitLabel="т"
+            stockBefore={rawItem.volume}
+            onClose={() => {
+              setCheckoutOpen(false);
+              fetchRawMaterialById(rawItem.id).then((r) => r && setRawItem(r));
+            }}
+          />
+        )}
+      </div>
+    );
+  }
+
+  if (!productItem) return null;
+
+  const { rating, reviewCount } =
+    productItem.rating != null
+      ? { rating: productItem.rating, reviewCount: productItem.reviewCount ?? 0 }
+      : demoRatingFromId(productItem.id);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 md:py-8">
+    <div className="mx-auto max-w-[1360px] px-5 lg:px-10 py-6 md:py-8">
       <Link
-        to={isRaw ? '/catalog/raw' : '/catalog/products'}
+        to="/catalog/products"
         className="inline-flex items-center text-sm text-muted hover:text-sage transition-colors mb-6 md:mb-8"
       >
         <ArrowLeft className="w-4 h-4 mr-2" strokeWidth={2} />
-        {isRaw ? 'Назад в каталог сырья' : 'Назад в каталог продукции'}
+        Назад в каталог продукции
       </Link>
 
       <div className="grid md:grid-cols-2 gap-8 md:gap-12 lg:gap-16 items-start">
-        <div className="bg-cream rounded-card overflow-hidden border border-line">
+        <div className="bg-[#F6F7F1] rounded-[28px] overflow-hidden border border-[#DDE5D8]">
           <img
-            src={item.imageUrl || 'https://placehold.co/800x600/E8F0E3/7CA982?text=ЭкоЦикл'}
-            alt={item.title}
+            src={productItem.imageUrl || 'https://placehold.co/800x600/E8F0E3/7CA982?text=ЭкоЦикл'}
+            alt={productItem.title}
             className="w-full aspect-[4/3] object-cover"
           />
         </div>
 
         <div>
-          <div className="flex items-center gap-3 flex-wrap">
-            <Badge variant={isRaw ? 'sage' : 'olive'}>
-              {isRaw ? 'Сырьё' : 'Продукция'}
-            </Badge>
-            {avgRating.count > 0 && (
-              <div className="flex items-center gap-1.5">
-                <StarRating value={avgRating.average} readonly size="sm" />
-                <span className="text-sm text-muted">
-                  {avgRating.average} ({avgRating.count})
-                </span>
+          <Badge variant="olive">Продукция</Badge>
+          <div className="mt-3 mb-3">
+            <RatingStars rating={rating} reviewCount={reviewCount} size="md" />
+          </div>
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-dark tracking-tightest leading-tight mb-4">
+            {productItem.title}
+          </h1>
+          <p className="text-base sm:text-lg text-text leading-relaxed mb-6">
+            {productItem.description}
+          </p>
+          <div className="space-y-3 mb-6 pb-6 border-b border-[#DDE5D8]">
+            <div className="flex items-center gap-2.5 text-sm text-text">
+              <Calendar className="w-4 h-4 text-[#788B4A]" strokeWidth={2} />
+              Разлагается за {formatMonths(productItem.biodegradableMonths)}
+            </div>
+            {productItem.location && (
+              <div className="flex items-center gap-2.5 text-sm text-text">
+                <MapPin className="w-4 h-4 text-[#788B4A]" strokeWidth={2} />
+                {productItem.location}
               </div>
             )}
           </div>
 
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-dark tracking-tightest leading-tight mt-4 mb-4 md:mb-5">
-            {item.title}
-          </h1>
-
-          <p className="text-base sm:text-lg text-text leading-relaxed mb-6 md:mb-8">
-            {item.description}
-          </p>
-
-          <div className="space-y-3 mb-6 md:mb-8 pb-6 md:pb-8 border-b border-line">
-            {isRaw && rawItem && (
-              <>
-                <div className="flex items-center gap-2.5 text-sm text-text">
-                  <MapPin className="w-4 h-4 text-olive" strokeWidth={2} />
-                  {rawItem.location}
-                </div>
-                <div className="flex items-center gap-2.5 text-sm text-text">
-                  <Package className="w-4 h-4 text-olive" strokeWidth={2} />
-                  Объём: {formatVolume(rawItem.volume)}
-                </div>
-              </>
-            )}
-            {!isRaw && productItem && (
-              <>
-                <div className="flex items-center gap-2.5 text-sm text-text">
-                  <Calendar className="w-4 h-4 text-olive" strokeWidth={2} />
-                  Разлагается за {formatMonths(productItem.biodegradableMonths)}
-                </div>
-                {productItem.location && (
-                  <div className="flex items-center gap-2.5 text-sm text-text">
-                    <MapPin className="w-4 h-4 text-olive" strokeWidth={2} />
-                    {productItem.location}
-                  </div>
-                )}
-              </>
-            )}
-          </div>
-
-          <Card hover={false} className="bg-cream border-0">
-            <div className="text-3xl sm:text-4xl font-extrabold text-dark tracking-tightest mb-2">
-              {isRaw && rawItem
-                ? formatPricePer(rawItem.pricePerTon, 'т')
-                : productItem && (
-                    <>
-                      {formatPrice(productItem.price)}
-                      <span className="text-base text-muted font-medium ml-1">
-                        / {productItem.unit}
-                      </span>
-                    </>
-                  )}
+          <Card hover={false} className="bg-[#F6F7F1] border-0">
+            <div className="text-3xl sm:text-4xl font-bold text-dark tracking-tightest mb-2">
+              {formatPrice(productItem.price)}
+              <span className="text-base text-muted font-medium ml-1">
+                / {productItem.unit}
+              </span>
             </div>
             <p className="text-sm text-muted mb-6">
-              {isRaw ? 'Продавец' : 'Производитель'}:{' '}
+              Производитель:{' '}
               <span className="text-text font-medium">
-                {isRaw ? rawItem?.sellerName : productItem?.manufacturerName}
+                {productItem.manufacturerName}
               </span>
             </p>
-
-            {dealSuccess ? (
-              <div className="rounded-btn bg-sage/15 text-sage px-4 py-3 text-sm font-medium text-center">
-                Заявка отправлена! Продавец получит уведомление в личном кабинете.
-              </div>
-            ) : isOwn ? (
-              <p className="text-sm text-muted text-center">Это ваше объявление</p>
-            ) : showDealForm ? (
-              <div className="space-y-3">
-                <Input
-                  label={isRaw ? 'Объём (тонн)' : `Количество (${productItem?.unit})`}
-                  type="number"
-                  min="0.1"
-                  step="0.1"
-                  value={dealVolume}
-                  onChange={(e) => setDealVolume(e.target.value)}
-                  placeholder="Например: 10"
-                />
-                <div>
-                  <label className="block text-sm font-medium text-dark mb-1.5">
-                    Сообщение (необязательно)
-                  </label>
-                  <textarea
-                    className="w-full rounded-btn border border-line bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sage/40"
-                    rows={3}
-                    value={dealMessage}
-                    onChange={(e) => setDealMessage(e.target.value)}
-                    placeholder="Укажите желаемые сроки, условия доставки..."
-                  />
-                </div>
-                {dealError && (
-                  <p className="text-sm text-red-600">{dealError}</p>
-                )}
-                <div className="flex gap-2">
-                  <Button
-                    fullWidth
-                    onClick={handleCreateDeal}
-                    disabled={dealSending}
-                  >
-                    <Send className="w-4 h-4 mr-2" />
-                    {dealSending ? 'Отправляем...' : 'Отправить заявку'}
-                  </Button>
-                  <Button
-                    variant="outline"
-                    onClick={() => setShowDealForm(false)}
-                  >
-                    Отмена
-                  </Button>
-                </div>
-              </div>
-            ) : (
+            <div className="space-y-2">
+              {canBuy(profile?.role) ? (
+                <Button fullWidth size="lg" onClick={() => setCheckoutOpen(true)}>
+                  <ShoppingCart className="w-4 h-4" />
+                  Купить
+                </Button>
+              ) : (
+                <p className="text-sm text-muted text-center">
+                  Покупка доступна ролям покупатель, производитель и поставщик
+                </p>
+              )}
               <Button
                 fullWidth
+                variant="outline"
                 size="lg"
-                onClick={() => {
-                  if (!user) {
-                    setDealError('Войдите, чтобы отправить заявку');
-                    return;
-                  }
-                  setShowDealForm(true);
-                  setDealError('');
-                }}
+                onClick={() =>
+                  contactSeller(productItem.manufacturerEmail, productItem.title)
+                }
               >
-                Оставить заявку на сделку
+                <Mail className="w-4 h-4" />
+                Написать производителю
               </Button>
-            )}
-            {dealError && !showDealForm && (
-              <p className="text-sm text-red-600 mt-2 text-center">{dealError}</p>
-            )}
-          </Card>
-        </div>
-      </div>
-
-      {/* ---------- ОТЗЫВЫ ---------- */}
-      <div className="mt-12 md:mt-16">
-        <div className="flex items-center gap-3 mb-6">
-          <MessageSquare className="w-5 h-5 text-olive" />
-          <h2 className="text-xl sm:text-2xl font-extrabold text-dark tracking-tight">
-            Отзывы и рейтинг
-          </h2>
-          {avgRating.count > 0 && (
-            <span className="text-sm text-muted">
-              {avgRating.average} / 5 · {avgRating.count} отзывов
-            </span>
-          )}
-        </div>
-
-        {user && profile && !reviewSuccess && (
-          <Card hover={false} className="mb-6">
-            <p className="text-sm font-medium text-dark mb-3">Оставить отзыв</p>
-            <div className="mb-3">
-              <StarRating value={reviewRating} onChange={setReviewRating} />
             </div>
-            <textarea
-              className="w-full rounded-btn border border-line bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sage/40 mb-3"
-              rows={3}
-              value={reviewText}
-              onChange={(e) => setReviewText(e.target.value)}
-              placeholder="Поделитесь впечатлением о качестве, сроках, коммуникации..."
-            />
-            <Button
-              size="sm"
-              onClick={handleCreateReview}
-              disabled={reviewSending || !reviewText.trim()}
-            >
-              {reviewSending ? 'Отправляем...' : 'Опубликовать отзыв'}
-            </Button>
+            <p className="text-xs text-muted mt-3 text-center">
+              После оплаты увидите зачисление продавцу и этапы доставки
+            </p>
           </Card>
-        )}
-        {reviewSuccess && (
-          <div className="rounded-btn bg-sage/15 text-sage px-4 py-3 text-sm font-medium mb-6">
-            Спасибо! Ваш отзыв опубликован.
-          </div>
-        )}
-        {!user && (
-          <p className="text-sm text-muted mb-6">
-            <Link to="/login" className="text-sage hover:underline">
-              Войдите
-            </Link>
-            , чтобы оставить отзыв.
-          </p>
-        )}
-
-        {reviews.length === 0 ? (
-          <p className="text-sm text-muted">Пока нет отзывов. Будьте первым!</p>
-        ) : (
-          <div className="space-y-4">
-            {reviews.map((r) => (
-              <div
-                key={r.id}
-                className="rounded-btn border border-line p-4"
-              >
-                <div className="flex items-center justify-between gap-3 mb-2">
-                  <div className="flex items-center gap-2">
-                    <span className="font-semibold text-dark text-sm">
-                      {r.authorName}
-                    </span>
-                    <StarRating value={r.rating} readonly size="sm" />
-                  </div>
-                  <span className="text-xs text-muted">
-                    {formatDate(r.createdAt)}
-                  </span>
-                </div>
-                <p className="text-sm text-text leading-relaxed">{r.text}</p>
-              </div>
-            ))}
-          </div>
-        )}
+        </div>
       </div>
+
+      <ReviewsBlock itemId={productItem.id} />
+
+      {checkoutOpen && (
+        <DemoCheckout
+          itemId={productItem.id}
+          title={productItem.title}
+          itemKind="product"
+          sellerName={productItem.manufacturerName ?? 'Производитель'}
+          sellerId={productItem.manufacturerId}
+          unitPrice={productItem.price}
+          unitLabel={productItem.unit}
+          onClose={() => setCheckoutOpen(false)}
+        />
+      )}
     </div>
   );
 };

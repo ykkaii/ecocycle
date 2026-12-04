@@ -6,6 +6,7 @@ import { Card } from '../components/ui/Card';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import type { UserRole } from '../types';
+import { ROLE_LABELS, ROLE_DESCRIPTIONS, REGISTER_ROLES } from '../lib/roles';
 
 export const RegisterPage = () => {
   const navigate = useNavigate();
@@ -15,7 +16,7 @@ export const RegisterPage = () => {
     email: '',
     password: '',
     name: '',
-    role: 'supplier' as UserRole,
+    role: 'buyer' as UserRole,
     company: '',
   });
   const [error, setError] = useState('');
@@ -59,7 +60,7 @@ export const RegisterPage = () => {
       return;
     }
 
-    // 3. Перезагружаем профиль в контексте, чтобы имя появилось сразу
+    // 3. ГЛАВНОЕ: перезагружаем профиль в контексте, чтобы имя появилось сразу
     await refreshProfile();
 
     // 4. Редирект
@@ -67,12 +68,12 @@ export const RegisterPage = () => {
   };
 
   const selectClasses =
-    'w-full px-4 py-2.5 rounded-btn border border-line bg-white text-dark text-sm focus:border-sage focus:ring-2 focus:ring-sage/20 outline-none transition-all cursor-pointer';
+    'w-full px-4 py-2.5 rounded-btn border border-[#DDE5D8] bg-white text-dark text-sm focus:border-sage focus:ring-2 focus:ring-sage/20 outline-none transition-all cursor-pointer';
 
   return (
     <div className="max-w-md mx-auto px-6 py-16">
       <Card hover={false}>
-        <h1 className="text-3xl font-extrabold text-dark mb-2 text-center tracking-tight">
+        <h1 className="text-3xl font-bold text-dark mb-2 text-center tracking-tight">
           Регистрация
         </h1>
         <p className="text-sm text-muted text-center mb-8">
@@ -123,13 +124,19 @@ export const RegisterPage = () => {
             <select
               className={selectClasses}
               value={form.role}
-              onChange={(e) => setForm({ ...form, role: e.target.value as UserRole })}
+              onChange={(e) =>
+                setForm({ ...form, role: e.target.value as UserRole })
+              }
             >
-              <option value="supplier">Поставщик сырья</option>
-              <option value="producer">Производитель</option>
-              <option value="buyer">Покупатель</option>
-              <option value="collection_point">Пункт приёма</option>
+              {REGISTER_ROLES.map((r) => (
+                <option key={r} value={r}>
+                  {ROLE_LABELS[r]}
+                </option>
+              ))}
             </select>
+            <p className="text-xs text-muted mt-1.5">
+              {ROLE_DESCRIPTIONS[form.role]}
+            </p>
           </div>
 
           <Input

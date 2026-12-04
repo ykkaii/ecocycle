@@ -11,9 +11,15 @@ interface Props {
   mode: 'create' | 'edit';
   initialKind?: 'raw' | 'product';
   initialData?: RawMaterial | Product;
+  allowedKinds?: { raw?: boolean; product?: boolean };
 }
 
-export const ListingForm = ({ mode, initialKind = 'raw', initialData }: Props) => {
+export const ListingForm = ({
+  mode,
+  initialKind = 'raw',
+  initialData,
+  allowedKinds = { raw: true, product: true },
+}: Props) => {
   const navigate = useNavigate();
   const { user } = useAuth();
 
@@ -136,6 +142,7 @@ export const ListingForm = ({ mode, initialKind = 'raw', initialData }: Props) =
   return (
     <Card hover={false}>
       {!isEdit ? (
+        allowedKinds.raw && allowedKinds.product ? (
         <div className="flex gap-2 mb-6 p-1 bg-cream rounded-btn">
           <button
             type="button"
@@ -156,6 +163,11 @@ export const ListingForm = ({ mode, initialKind = 'raw', initialData }: Props) =
             Продукция
           </button>
         </div>
+        ) : (
+          <div className="mb-6 text-sm text-muted">
+            Тип: <span className="font-semibold text-pine">{kind === 'raw' ? 'Сырьё' : 'Продукция'}</span>
+          </div>
+        )
       ) : (
         <div className="mb-6 pb-4 border-b border-line">
           <span className="text-sm text-muted">

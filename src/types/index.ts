@@ -1,9 +1,10 @@
 export type UserRole =
-  | 'supplier'          // Поставщик сырья
-  | 'producer'          // Производитель
-  | 'buyer'             // Покупатель
-  | 'collection_point'  // Пункт приёма
-  | 'admin';             // Администратор
+  | 'supplier'
+  | 'manufacturer'
+  | 'buyer'
+  | 'recycler'
+  | 'logistics'
+  | 'admin';
 
 export interface Profile {
   id: string;
@@ -26,6 +27,8 @@ export interface RawMaterial {
   sellerName?: string;
   sellerEmail?: string | null;
   createdAt: string;
+  rating?: number;
+  reviewCount?: number;
 }
 
 export interface Product {
@@ -42,12 +45,12 @@ export interface Product {
   manufacturerEmail?: string | null;
   biodegradableMonths: number;
   createdAt: string;
+  rating?: number;
+  reviewCount?: number;
 }
 
 export type RecyclingCategory = 'tableware' | 'pots' | 'cassettes' | 'trays';
-
 export type RecyclingSourceKind = 'raw' | 'product';
-
 export type RecyclingStatus =
   | 'pending'
   | 'accepted'
@@ -86,45 +89,69 @@ export interface RecyclingRequest {
   createdAt: string;
 }
 
-/* ---------- СДЕЛКИ / ЗАЯВКИ ---------- */
-
-export type DealStatus =
-  | 'pending'    // ожидает ответа поставщика
-  | 'accepted'   // поставщик подтвердил
-  | 'rejected'   // поставщик отклонил
-  | 'completed'  // сделка завершена
-  | 'cancelled'; // отменена покупателем
-
-export type DealItemKind = 'raw' | 'product';
-
-export interface Deal {
-  id: string;
-  itemKind: DealItemKind;
-  itemId: string;
-  itemTitle: string;
-  buyerId: string;
-  buyerName: string;
-  buyerEmail?: string | null;
-  sellerId: string;
-  sellerName: string;
-  volume: number;          // тонн для сырья, штук для продукции
-  pricePerUnit: number;    // цена за тонну / за единицу
-  totalPrice: number;
-  message?: string | null;
-  status: DealStatus;
-  createdAt: string;
-  updatedAt: string;
-}
-
-/* ---------- ОТЗЫВЫ И РЕЙТИНГИ ---------- */
-
 export interface Review {
   id: string;
-  itemKind: DealItemKind;
   itemId: string;
-  authorId: string;
   authorName: string;
-  rating: number;          // 1–5
-  text: string;
+  rating: number;
+  comment: string;
   createdAt: string;
+}
+
+export type OrderStatus =
+  | 'created'
+  | 'paid'
+  | 'seller_notified'
+  | 'packing'
+  | 'shipped'
+  | 'in_transit'
+  | 'delivered';
+
+export interface Order {
+  id: string;
+  itemId: string;
+  itemTitle: string;
+  itemKind: 'raw' | 'product';
+  sellerName: string;
+  quantity: number;
+  unitLabel: string;
+  unitPrice: number;
+  subtotal: number;
+  commission: number;
+  sellerPayout: number;
+  status: OrderStatus;
+  createdAt: string;
+  updatedAt: string;
+  buyerName?: string;
+  buyerId?: string;
+  trackingNumber?: string;
+}
+
+export interface PremiumPlan {
+  id: string;
+  name: string;
+  priceMonthly: number;
+  priceYearly: number;
+  description: string;
+  features: string[];
+  highlighted?: boolean;
+  audience: string;
+  commissionRate: number; // 0.05 = 5%
+}
+
+export interface UserSubscription {
+  planId: string;
+  planName: string;
+  period: 'monthly' | 'yearly';
+  commissionRate: number;
+  startedAt: string;
+  expiresAt: string;
+  active: boolean;
+}
+
+export interface TrackingEvent {
+  at: string;
+  title: string;
+  description: string;
+  place?: string;
 }

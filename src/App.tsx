@@ -10,6 +10,9 @@ import { AddListingPage } from './pages/AddListingPage';
 import { EditListingPage } from './pages/EditListingPage';
 import { RecyclingPage } from './pages/RecyclingPage';
 import { AdminPage } from './pages/AdminPage';
+import { PremiumPage } from './pages/PremiumPage';
+import { OrdersPage } from './pages/OrdersPage';
+import { TrackingPage } from './pages/TrackingPage';
 
 function App() {
   return (
@@ -20,6 +23,10 @@ function App() {
           <Route path="/catalog/raw" element={<CatalogPage kind="raw" />} />
           <Route path="/catalog/products" element={<CatalogPage kind="product" />} />
           <Route path="/product/:id" element={<ProductPage />} />
+          <Route path="/premium" element={<PremiumPage />} />
+          <Route path="/orders" element={<OrdersPage />} />
+          <Route path="/tracking" element={<TrackingPage />} />
+          <Route path="/tracking/:orderId" element={<TrackingPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/profile" element={<ProfilePage />} />

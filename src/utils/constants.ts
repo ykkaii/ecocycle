@@ -27,7 +27,7 @@ export const RECYCLING_STATUSES: Record<RecyclingStatus, string> = {
 
 export const RECYCLING_STATUS_COLORS: Record<
   RecyclingStatus,
-  'sage' | 'lime' | 'olive' | 'dark'
+  'sage' | 'lime' | 'olive' | 'dark' | 'pine' | 'muted'
 > = {
   pending: 'lime',
   accepted: 'sage',
@@ -64,4 +64,22 @@ export const RECYCLING_CYCLE: { key: RecyclingStatus; label: string; description
 export const cycleIndex = (status: RecyclingStatus): number => {
   const idx = RECYCLING_CYCLE.findIndex((s) => s.key === status);
   return idx;
+};
+
+export const USER_ROLES = {
+  supplier: 'Поставщик сырья',
+  manufacturer: 'Производитель',
+  buyer: 'Покупатель',
+  recycler: 'Оператор переработки',
+  logistics: 'Логистика',
+  admin: 'Администратор',
+} as const;
+
+export const USER_ROLE_HINTS: Record<keyof typeof USER_ROLES, string> = {
+  supplier: 'Продаёт сырьё и отгружает заказы',
+  manufacturer: 'Покупает сырьё, продаёт продукцию, отгружает заказы',
+  buyer: 'Покупает сырьё и продукцию, отслеживает доставку',
+  recycler: 'Пункты приёма и заявки на переработку',
+  logistics: 'Устаревшая роль',
+  admin: 'Полный доступ к платформе',
 };

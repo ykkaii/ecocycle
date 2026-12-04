@@ -1,40 +1,49 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 
-interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  children: ReactNode;
-  variant?: 'primary' | 'secondary' | 'outline' | 'ghost';
+interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'white' | 'outlineOnDark';
   size?: 'sm' | 'md' | 'lg';
   fullWidth?: boolean;
+  children: ReactNode;
 }
 
 export const Button = ({
-  children,
   variant = 'primary',
   size = 'md',
   fullWidth = false,
   className = '',
-  ...props
-}: ButtonProps) => {
-  const baseStyles =
-    'inline-flex items-center justify-center gap-2 font-semibold rounded-btn transition-all duration-200 active:scale-[0.97] disabled:opacity-50 disabled:cursor-not-allowed';
+  children,
+  ...rest
+}: Props) => {
+  const base =
+    'inline-flex items-center justify-center gap-2 font-semibold rounded-btn disabled:opacity-50 disabled:pointer-events-none';
 
   const variants = {
-    primary: 'bg-sage text-white hover:bg-sage-dark shadow-soft hover:shadow-hover',
-    secondary: 'bg-dark text-white hover:bg-opacity-90',
-    outline: 'border border-line bg-white text-dark hover:border-sage hover:text-sage',
-    ghost: 'text-text hover:bg-sage-light hover:text-dark',
+    primary:
+      'bg-olive text-white hover:bg-olive-dark',
+    secondary:
+      'bg-pine text-white hover:bg-pine/90',
+    outline:
+      'border border-line bg-white text-pine hover:border-olive hover:bg-lime/40',
+    ghost:
+      'text-muted hover:text-pine hover:bg-lime/50',
+    white:
+      'bg-white text-pine hover:bg-milk border border-line',
+    outlineOnDark:
+      'border-2 border-white text-white bg-transparent hover:bg-white hover:text-pine',
   };
 
   const sizes = {
-    sm: 'px-3.5 py-2 text-sm',
-    md: 'px-5 py-2.5 text-sm',
-    lg: 'px-7 py-3.5 text-base',
+    sm: 'text-sm px-3.5 py-2',
+    md: 'text-sm px-4 py-2.5',
+    lg: 'text-[15px] px-5 py-3',
   };
 
   return (
     <button
-      className={`${baseStyles} ${variants[variant]} ${sizes[size]} ${fullWidth ? 'w-full' : ''} ${className}`}
-      {...props}
+      type="button"
+      className={`${base} ${variants[variant]} ${sizes[size]} ${fullWidth ? 'w-full' : ''} ${className}`}
+      {...rest}
     >
       {children}
     </button>

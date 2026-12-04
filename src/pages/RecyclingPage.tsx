@@ -1,11 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { MapPin, Phone, Mail, Clock, Recycle, CheckCircle2, List, Map as MapIcon } from 'lucide-react';
+import { MapPin, Phone, Mail, Clock, Recycle, CheckCircle2 } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
 import { Card } from '../components/ui/Card';
 import { Badge } from '../components/ui/Badge';
-import { PointsMap } from '../components/features/PointsMap';
 import { RecyclingCycle } from '../components/features/RecyclingCycle';
 import { useAuth } from '../context/AuthContext';
 import {
@@ -36,7 +35,6 @@ export const RecyclingPage = () => {
   const [error, setError] = useState('');
   const [regionFilter, setRegionFilter] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<'' | RecyclingCategory>('');
-  const [view, setView] = useState<'list' | 'map'>('list');
 
   // Форма
   const [form, setForm] = useState({
@@ -119,24 +117,28 @@ export const RecyclingPage = () => {
   };
 
   const selectClasses =
-    'w-full px-4 py-2.5 rounded-btn border border-line bg-white text-dark text-sm focus:border-sage focus:ring-2 focus:ring-sage/20 outline-none transition-all cursor-pointer';
+    'w-full px-4 py-2.5 rounded-btn border border-[#DDE5D8] bg-white text-[#173F35] text-sm focus:border-sage focus:ring-2 focus:ring-sage/20 outline-none transition-all cursor-pointer';
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 md:py-8">
-      {/* Заголовок */}
-      <div className="mb-8 md:mb-12">
-        <Badge variant="sage">Замкнутый цикл</Badge>
-        <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-dark tracking-tightest leading-tight mt-4 mb-4">
-          Переработка
-        </h1>
-        <p className="text-base sm:text-lg text-text leading-relaxed max-w-2xl">
-          Сдайте использованную продукцию или остатки сырья в ближайший пункт приёма —
-          они вернутся в производство или превратятся в компост.
-        </p>
+    <div className="bg-[#F6F7F1]">
+      <div className="bg-[#EAF3D7]/70 border-b border-[#DDE5D8]">
+        <div className="mx-auto max-w-[1360px] px-5 lg:px-10 py-12 md:py-16">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#788B4A] mb-3">
+            Сеть переработки
+          </p>
+          <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-[#173F35] tracking-tight leading-[1.15] mb-3">
+            Перемещайте материал через проверенные объекты
+          </h1>
+          <p className="text-[15px] text-[#65756F] leading-relaxed max-w-2xl">
+            Найдите ближайший пункт или оставьте заявку на вывоз и переработку —
+            они вернутся в производство или превратятся в компост.
+          </p>
+        </div>
       </div>
 
+      <div className="mx-auto max-w-[1360px] px-5 lg:px-10 py-10 md:py-12">
       {/* Шаги */}
-      <section className="mb-10 md:mb-16">
+      <section className="mb-10 md:mb-14">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
           {[
             { icon: Recycle, title: 'Выбираете пункт', text: 'Найдите ближайший на карте или в списке.' },
@@ -148,8 +150,8 @@ export const RecyclingPage = () => {
               <div className="w-10 h-10 bg-sage-light rounded-xl flex items-center justify-center mb-4">
                 <step.icon className="w-5 h-5 text-sage-dark" strokeWidth={2.2} />
               </div>
-              <div className="text-xs text-muted font-semibold mb-1">ШАГ {i + 1}</div>
-              <h3 className="font-bold text-base text-dark mb-2">{step.title}</h3>
+              <div className="text-xs text-[#65756F] font-semibold mb-1">ШАГ {i + 1}</div>
+              <h3 className="font-bold text-base text-[#173F35] mb-2">{step.title}</h3>
               <p className="text-sm text-text leading-relaxed">{step.text}</p>
             </Card>
           ))}
@@ -157,36 +159,14 @@ export const RecyclingPage = () => {
       </section>
 
       {/* Пункты приёма */}
-      <section className="mb-10 md:mb-16">
-        <div className="flex items-center justify-between gap-4 mb-5 md:mb-6">
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-dark tracking-tight">
+      <section className="mb-10 md:mb-12">
+        <div className="mb-5 md:mb-6">
+          <h2 className="text-2xl sm:text-3xl font-bold text-[#173F35] tracking-tight">
             Пункты приёма
           </h2>
-          <div className="flex p-1 bg-cream rounded-btn">
-            <button
-              type="button"
-              onClick={() => setView('list')}
-              className={`px-3 py-1.5 rounded-btn text-xs font-semibold transition-all flex items-center gap-1.5 ${
-                view === 'list' ? 'bg-white text-dark shadow-soft' : 'text-muted'
-              }`}
-            >
-              <List className="w-3.5 h-3.5" strokeWidth={2.2} />
-              Список
-            </button>
-            <button
-              type="button"
-              onClick={() => setView('map')}
-              className={`px-3 py-1.5 rounded-btn text-xs font-semibold transition-all flex items-center gap-1.5 ${
-                view === 'map' ? 'bg-white text-dark shadow-soft' : 'text-muted'
-              }`}
-            >
-              <MapIcon className="w-3.5 h-3.5" strokeWidth={2.2} />
-              Карта
-            </button>
-          </div>
         </div>
 
-        <div className="bg-surface border border-line rounded-card p-3 sm:p-4 mb-6 space-y-3">
+        <div className="bg-surface border border-[#DDE5D8] rounded-[28px] p-3 sm:p-4 mb-6 space-y-3">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <Input
               placeholder="Регион (например, Краснодарский край)"
@@ -211,7 +191,7 @@ export const RecyclingPage = () => {
         </div>
 
         {loading && (
-          <p className="text-muted text-sm">Загрузка пунктов...</p>
+          <p className="text-[#65756F] text-sm">Загрузка пунктов...</p>
         )}
 
         {!loading && error && (
@@ -220,44 +200,40 @@ export const RecyclingPage = () => {
           </div>
         )}
 
-        {!loading && !error && view === 'map' && (
-          <PointsMap points={filteredPoints} />
-        )}
-
-        {!loading && !error && view === 'list' && filteredPoints.length === 0 && (
-          <p className="text-center text-muted py-10">
+        {!loading && !error && filteredPoints.length === 0 && (
+          <p className="text-center text-[#65756F] py-10">
             По вашему фильтру пунктов не найдено
           </p>
         )}
 
-        {!loading && !error && view === 'list' && filteredPoints.length > 0 && (
+        {!loading && !error && filteredPoints.length > 0 && (
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
             {filteredPoints.map((point) => (
               <Card key={point.id} className="!p-5 md:!p-6 flex flex-col">
-                <h3 className="font-bold text-base text-dark mb-3 line-clamp-1">
+                <h3 className="font-bold text-base text-[#173F35] mb-3 line-clamp-1">
                   {point.name}
                 </h3>
 
                 <div className="space-y-2 mb-4">
-                  <div className="flex items-start gap-2 text-xs text-muted">
-                    <MapPin className="w-3.5 h-3.5 text-olive mt-0.5 flex-shrink-0" strokeWidth={2} />
+                  <div className="flex items-start gap-2 text-xs text-[#65756F]">
+                    <MapPin className="w-3.5 h-3.5 text-[#788B4A] mt-0.5 flex-shrink-0" strokeWidth={2} />
                     <span>{point.address}</span>
                   </div>
                   {point.workingHours && (
-                    <div className="flex items-center gap-2 text-xs text-muted">
-                      <Clock className="w-3.5 h-3.5 text-olive" strokeWidth={2} />
+                    <div className="flex items-center gap-2 text-xs text-[#65756F]">
+                      <Clock className="w-3.5 h-3.5 text-[#788B4A]" strokeWidth={2} />
                       <span>{point.workingHours}</span>
                     </div>
                   )}
                   {point.phone && (
-                    <div className="flex items-center gap-2 text-xs text-muted">
-                      <Phone className="w-3.5 h-3.5 text-olive" strokeWidth={2} />
+                    <div className="flex items-center gap-2 text-xs text-[#65756F]">
+                      <Phone className="w-3.5 h-3.5 text-[#788B4A]" strokeWidth={2} />
                       <span>{point.phone}</span>
                     </div>
                   )}
                   {point.email && (
-                    <div className="flex items-center gap-2 text-xs text-muted">
-                      <Mail className="w-3.5 h-3.5 text-olive" strokeWidth={2} />
+                    <div className="flex items-center gap-2 text-xs text-[#65756F]">
+                      <Mail className="w-3.5 h-3.5 text-[#788B4A]" strokeWidth={2} />
                       <span className="truncate">{point.email}</span>
                     </div>
                   )}
@@ -269,8 +245,8 @@ export const RecyclingPage = () => {
                   </p>
                 )}
 
-                <div className="mt-auto pt-4 border-t border-line">
-                  <div className="text-xs text-muted mb-2">Принимает:</div>
+                <div className="mt-auto pt-4 border-t border-[#DDE5D8]">
+                  <div className="text-xs text-[#65756F] mb-2">Принимает:</div>
                   <div className="flex flex-wrap gap-1.5">
                     {point.accepts.map((cat) => (
                       <Badge key={cat} variant="sage">
@@ -286,8 +262,8 @@ export const RecyclingPage = () => {
       </section>
 
       {/* Форма */}
-      <section className="mb-10 md:mb-16">
-        <h2 className="text-2xl sm:text-3xl font-extrabold text-dark tracking-tight mb-5 md:mb-6">
+      <section className="mb-10 md:mb-12">
+        <h2 className="text-2xl sm:text-3xl font-bold text-[#173F35] tracking-tight mb-5 md:mb-6">
           Оставить заявку
         </h2>
 
@@ -325,7 +301,7 @@ export const RecyclingPage = () => {
             <form onSubmit={handleSubmit} className="space-y-4">
               {/* Тип: сырьё / продукция */}
               <div>
-                <label className="block text-sm font-medium text-dark mb-1.5">
+                <label className="block text-sm font-medium text-[#173F35] mb-1.5">
                   Что сдаёте
                 </label>
                 <div className="flex gap-2 p-1 bg-cream rounded-btn">
@@ -334,8 +310,8 @@ export const RecyclingPage = () => {
                     onClick={() => setForm({ ...form, sourceKind: 'product' })}
                     className={`flex-1 py-2 rounded-btn text-sm font-semibold transition-all ${
                       form.sourceKind === 'product'
-                        ? 'bg-white text-dark shadow-soft'
-                        : 'text-muted'
+                        ? 'bg-white text-[#173F35] shadow-soft'
+                        : 'text-[#65756F]'
                     }`}
                   >
                     Продукция
@@ -345,8 +321,8 @@ export const RecyclingPage = () => {
                     onClick={() => setForm({ ...form, sourceKind: 'raw' })}
                     className={`flex-1 py-2 rounded-btn text-sm font-semibold transition-all ${
                       form.sourceKind === 'raw'
-                        ? 'bg-white text-dark shadow-soft'
-                        : 'text-muted'
+                        ? 'bg-white text-[#173F35] shadow-soft'
+                        : 'text-[#65756F]'
                     }`}
                   >
                     Сырьё
@@ -355,7 +331,7 @@ export const RecyclingPage = () => {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-dark mb-1.5">
+                <label className="block text-sm font-medium text-[#173F35] mb-1.5">
                   Пункт приёма
                 </label>
                 <select
@@ -375,7 +351,7 @@ export const RecyclingPage = () => {
 
               {form.sourceKind === 'product' ? (
                 <div>
-                  <label className="block text-sm font-medium text-dark mb-1.5">
+                  <label className="block text-sm font-medium text-[#173F35] mb-1.5">
                     Категория продукции
                   </label>
                   <select
@@ -394,7 +370,7 @@ export const RecyclingPage = () => {
                 </div>
               ) : (
                 <div>
-                  <label className="block text-sm font-medium text-dark mb-1.5">
+                  <label className="block text-sm font-medium text-[#173F35] mb-1.5">
                     Тип сырья
                   </label>
                   <select
@@ -427,11 +403,11 @@ export const RecyclingPage = () => {
               />
 
               <div>
-                <label className="block text-sm font-medium text-dark mb-1.5">
+                <label className="block text-sm font-medium text-[#173F35] mb-1.5">
                   Комментарий (необязательно)
                 </label>
                 <textarea
-                  className="w-full px-4 py-2.5 rounded-btn border border-line bg-white text-dark text-sm focus:border-sage focus:ring-2 focus:ring-sage/20 outline-none transition-all"
+                  className="w-full px-4 py-2.5 rounded-btn border border-[#DDE5D8] bg-white text-[#173F35] text-sm focus:border-sage focus:ring-2 focus:ring-sage/20 outline-none transition-all"
                   rows={3}
                   placeholder="Например: посуда после мероприятия, требуется самовывоз"
                   value={form.comment}
@@ -450,7 +426,7 @@ export const RecyclingPage = () => {
       {/* Мои заявки с циклом */}
       {user && myRequests.length > 0 && (
         <section>
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-dark tracking-tight mb-5 md:mb-6">
+          <h2 className="text-2xl sm:text-3xl font-bold text-[#173F35] tracking-tight mb-5 md:mb-6">
             Мои заявки
           </h2>
           <div className="space-y-4">
@@ -480,10 +456,10 @@ export const RecyclingPage = () => {
                           {RECYCLING_STATUSES[req.status]}
                         </Badge>
                       </div>
-                      <p className="font-semibold text-dark truncate">
+                      <p className="font-semibold text-[#173F35] truncate">
                         {req.pointName}
                       </p>
-                      <p className="text-xs text-muted mt-1">
+                      <p className="text-xs text-[#65756F] mt-1">
                         {req.volume} кг · {formatDate(req.createdAt)}
                       </p>
                     </div>
@@ -513,6 +489,7 @@ export const RecyclingPage = () => {
           </div>
         </section>
       )}
+      </div>
     </div>
   );
 };

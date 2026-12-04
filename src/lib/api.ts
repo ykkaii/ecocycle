@@ -1,4 +1,5 @@
 import { supabase } from './supabase';
+import { getRemaining } from './inventory';
 import type {
   RawMaterial,
   Product,
@@ -25,7 +26,7 @@ export const fetchRawMaterials = async (): Promise<RawMaterial[]> => {
     type: row.type,
     description: row.description,
     pricePerTon: Number(row.price_per_ton),
-    volume: Number(row.volume),
+    volume: getRemaining(row.id, Number(row.volume)),
     location: row.location,
     imageUrl: row.image_url ?? undefined,
     sellerId: row.seller_id,
@@ -55,7 +56,7 @@ export const fetchRawMaterialById = async (
     type: data.type,
     description: data.description,
     pricePerTon: Number(data.price_per_ton),
-    volume: Number(data.volume),
+    volume: getRemaining(data.id, Number(data.volume)),
     location: data.location,
     imageUrl: data.image_url ?? undefined,
     sellerId: data.seller_id,

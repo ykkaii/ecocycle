@@ -1,149 +1,458 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Recycle, Factory, Sprout, TrendingUp } from 'lucide-react';
-import { Button } from '../components/ui/Button';
-import { Card } from '../components/ui/Card';
+import {
+  motion,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from 'framer-motion';
+import {
+  ArrowRight,
+  Box,
+  Building2,
+  Factory,
+  Leaf,
+  MapPin,
+  Package,
+  Recycle,
+  Sprout,
+} from 'lucide-react';
+import { fetchRawMaterials, fetchProducts } from '../lib/api';
+import { formatPrice, formatPricePer, formatVolume } from '../utils/format';
+import type { RawMaterial, Product } from '../types';
+
+const ease = [0.22, 1, 0.36, 1] as const;
+
+const reveal = {
+  hidden: { opacity: 0, y: 30 },
+  visible: { opacity: 1, y: 0 },
+};
+
+function Reveal({
+  children,
+  className = '',
+  delay = 0,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  delay?: number;
+}) {
+  const reduce = useReducedMotion();
+  if (reduce) return <div className={className}>{children}</div>;
+  return (
+    <motion.div
+      className={className}
+      variants={reveal}
+      initial="hidden"
+      whileInView="visible"
+      viewport={{ once: true, margin: '-70px' }}
+      transition={{ duration: 0.65, delay, ease }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+const tones = ['bg-[#E9E4CC]', 'bg-[#E7D9D0]', 'bg-[#DCE4D2]', 'bg-[#EEE5C7]'];
+const productTones = [
+  'bg-[#E4ECD5]',
+  'bg-[#E9E2CE]',
+  'bg-[#DCE7D5]',
+  'bg-[#E7E5D7]',
+];
+
+function materialIcon(type?: string) {
+  const t = (type || '').toLowerCase();
+  if (t.includes('straw') || t.includes('рисов') || t.includes('rice')) return Sprout;
+  if (t.includes('beet') || t.includes('жом') || t.includes('pulp')) return Leaf;
+  if (t.includes('manure') || t.includes('коров') || t.includes('навоз')) return Recycle;
+  return Sprout;
+}
+
+function productIcon(cat?: string) {
+  const c = (cat || '').toLowerCase();
+  if (c.includes('pack') || c.includes('упак')) return Package;
+  if (c.includes('build') || c.includes('строит')) return Building2;
+  if (c.includes('agri') || c.includes('агро')) return Sprout;
+  return Box;
+}
 
 export const HomePage = () => {
-  const features = [
-    {
-      icon: Sprout,
-      title: 'Сырьё от АПК',
-      description: 'Рисовая солома, свекловичный жом, коровяк — напрямую от производителей.',
-    },
-    {
-      icon: Factory,
-      title: 'Производство',
-      description: 'Отслеживание этапов изготовления биоразлагаемой продукции.',
-    },
-    {
-      icon: Recycle,
-      title: 'Замкнутый цикл',
-      description: 'Сбор использованной продукции и повторная переработка.',
-    },
-    {
-      icon: TrendingUp,
-      title: 'Прозрачные сделки',
-      description: 'Поиск партнёров, рейтинги, отзывы, история заказов.',
-    },
-  ];
+  const reduce = useReducedMotion();
+  const { scrollY } = useScroll();
+  const heroY = useTransform(scrollY, [0, 800], [0, reduce ? 0 : 90]);
 
-  const stats = [
-    { value: '20 000+', label: 'тонн соломы ежегодно' },
-    { value: '3–6', label: 'месяцев до разложения' },
-    { value: '7–8', label: 'деревьев спасено на тонну' },
-    { value: '4', label: 'патента РФ' },
-  ];
+  const [raw, setRaw] = useState<RawMaterial[]>([]);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const [r, p] = await Promise.all([fetchRawMaterials(), fetchProducts()]);
+        if (!cancelled) {
+          setRaw(r.filter((x) => x.volume > 0).slice(0, 3));
+          setProducts(p.slice(0, 4));
+        }
+      } catch {
+        if (!cancelled) {
+          setRaw([]);
+          setProducts([]);
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   return (
-    <div>
-      {/* HERO */}
-      <section className="relative overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-12 pb-16 md:pt-28 md:pb-32 grid md:grid-cols-2 gap-10 md:gap-16 items-center">
-          <div>
-            <span className="inline-flex items-center gap-2 bg-sage-light text-sage-dark px-3 py-1.5 rounded-full text-xs font-semibold mb-6 md:mb-8">
-              <span className="w-1.5 h-1.5 rounded-full bg-sage"></span>
-              Платформа замкнутого цикла
-            </span>
-
-            <h1 className="text-3xl sm:text-4xl md:text-6xl font-extrabold text-dark leading-[1.1] md:leading-[1.05] tracking-tightest mb-5 md:mb-6">
-              Отходы АПК — <br />
-              в <span className="text-sage">полезные</span> продукты
+    <div className="bg-[#F6F7F1]">
+      {/* HERO — как в Figma */}
+      <section className="relative min-h-[780px] overflow-hidden bg-[#EAF3D7] lg:min-h-[860px]">
+        <motion.img
+          style={{ y: heroY }}
+          src="/bg/hero-field.jpg"
+          alt=""
+          className="absolute inset-0 h-[110%] w-full object-cover object-[66%_center]"
+          fetchPriority="high"
+        />
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(90deg, rgba(246,247,241,.93) 0%, rgba(246,247,241,.72) 37%, rgba(246,247,241,.10) 70%, rgba(246,247,241,0) 100%)',
+          }}
+        />
+        <div className="relative mx-auto flex min-h-[780px] max-w-[1440px] items-center px-5 pb-20 pt-28 lg:min-h-[860px] lg:px-10">
+          <motion.div
+            initial={reduce ? false : { opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, ease }}
+            className="max-w-[690px]"
+          >
+            <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-[#173F35]/15 bg-white/70 px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-[#173F35] backdrop-blur-sm">
+              <Leaf size={14} className="text-[#788B4A]" />
+              Платформа замкнутого цикла 
+            </div>
+            <h1 className="text-balance text-[48px] font-extrabold leading-[0.94] tracking-[-0.06em] text-[#173F35] sm:text-[64px] lg:text-[84px]">
+              Отходы становятся ресурсом
             </h1>
-
-            <p className="text-base sm:text-lg text-text mb-8 md:mb-10 max-w-lg leading-relaxed">
-              Соединяем производителей рисовой соломы, свекловичного жома и коровяка
-              с переработчиками и покупателями биоразлагаемой продукции.
+            <p className="mt-7 max-w-[570px] text-lg leading-8 text-[#3F554E]">
+              Связываем побочные продукты АПК с проверенными производителями.
+              Закупайте сырьё, продавайте продукцию и фиксируйте каждый цикл.
             </p>
-
-            <div className="flex flex-col sm:flex-row flex-wrap gap-3">
-              <Link to="/catalog/raw" className="w-full sm:w-auto">
-                <Button size="lg" fullWidth className="sm:w-auto">
-                  Смотреть сырьё
-                  <ArrowRight className="w-4 h-4" strokeWidth={2.5} />
-                </Button>
+            <div className="mt-9 flex flex-wrap gap-3">
+              <Link to="/catalog/raw">
+                <motion.span
+                  whileHover={reduce ? undefined : { scale: 1.02 }}
+                  whileTap={reduce ? undefined : { scale: 0.98 }}
+                  className="inline-flex h-14 items-center justify-center gap-2 rounded-full bg-[#173F35] px-7 text-sm font-semibold text-white transition-colors hover:bg-[#225548]"
+                >
+                  Смотреть сырьё <ArrowRight size={18} />
+                </motion.span>
               </Link>
-              <Link to="/catalog/products" className="w-full sm:w-auto">
-                <Button variant="outline" size="lg" fullWidth className="sm:w-auto">
-                  Каталог продукции
-                </Button>
+              <Link to="/add">
+                <motion.span
+                  whileHover={reduce ? undefined : { scale: 1.02 }}
+                  whileTap={reduce ? undefined : { scale: 0.98 }}
+                  className="inline-flex h-14 items-center justify-center gap-2 rounded-full border border-[#173F35]/15 bg-white px-7 text-sm font-semibold text-[#173F35] shadow-[0_8px_24px_rgba(23,63,53,.08)]"
+                >
+                  Разместить отходы
+                </motion.span>
               </Link>
             </div>
-          </div>
 
-          {/* Сетка метрик */}
-          <div className="grid grid-cols-2 gap-3 sm:gap-4">
-            {stats.map((stat, i) => (
-              <div
-                key={i}
-                className={`
-                  bg-surface border border-line rounded-card p-4 sm:p-6
-                  ${i % 2 === 1 ? 'sm:translate-y-6' : ''}
-                  transition-all duration-300 hover:shadow-hover hover:-translate-y-1
-                `}
-              >
-                <div className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-dark tracking-tight mb-1.5 sm:mb-2">
-                  {stat.value}
-                </div>
-                <div className="text-xs sm:text-sm text-muted leading-snug">
-                  {stat.label}
-                </div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Активное сырьё — цветные плашки с иконками, без фото */}
+      <section className="bg-[#F6F7F1] px-5 py-20 lg:px-10 lg:py-28">
+        <div className="mx-auto max-w-[1360px]">
+          <Reveal>
+            <div className="mb-10 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+              <div className="max-w-2xl">
+                <p className="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-[#788B4A]">
+                  Активное предложение
+                </p>
+                <h2 className="text-balance text-3xl font-bold leading-[1.08] tracking-[-0.04em] text-[#173F35] md:text-5xl">
+                  Сырьё, готовое к отгрузке
+                </h2>
+                <p className="mt-4 max-w-xl text-base leading-7 text-[#52645D]">
+                  Проверенные партии с объёмом, спецификацией и понятными условиями.
+                </p>
               </div>
+              <Link
+                to="/catalog/raw"
+                className="flex items-center gap-2 text-sm font-bold text-[#173F35]"
+              >
+                Все материалы <ArrowRight size={17} />
+              </Link>
+            </div>
+          </Reveal>
+
+          {loading && (
+            <div className="grid gap-5 md:grid-cols-3">
+              {[0, 1, 2].map((i) => (
+                <div
+                  key={i}
+                  className="h-72 animate-pulse rounded-[30px] border border-[#DDE5D8] bg-white"
+                />
+              ))}
+            </div>
+          )}
+
+          {!loading && raw.length === 0 && (
+            <p className="text-sm text-[#65756F]">
+              Пока нет доступного сырья.{' '}
+              <Link to="/add" className="font-semibold text-[#788B4A] hover:underline">
+                Разместить партию
+              </Link>
+            </p>
+          )}
+
+          {!loading && raw.length > 0 && (
+            <motion.div
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, margin: '-70px' }}
+              variants={{ visible: { transition: { staggerChildren: 0.1 } } }}
+              className="grid gap-5 md:grid-cols-3"
+            >
+              {raw.map((item, i) => {
+                const Icon = materialIcon(item.type);
+                return (
+                  <motion.div
+                    key={item.id}
+                    variants={reveal}
+                    transition={{ duration: 0.55, ease }}
+                  >
+                    <Link
+                      to={`/product/${item.id}`}
+                      className="group block rounded-[30px] border border-[#DDE5D8] bg-white p-5 text-left shadow-[0_15px_45px_rgba(23,63,53,.06)] transition-transform duration-300 hover:-translate-y-1"
+                    >
+                      <div
+                        className={`grid h-44 place-items-center rounded-[22px] ${tones[i % tones.length]} text-[#173F35]`}
+                      >
+                        <span className="grid size-16 place-items-center rounded-full border border-white/60 bg-white/40">
+                          <Icon className="size-8" strokeWidth={1.6} />
+                        </span>
+                      </div>
+                      <div className="flex items-start justify-between gap-3 p-2 pb-1 pt-6">
+                        <div>
+                          <p className="text-xl font-bold tracking-[-0.03em] text-[#173F35] line-clamp-2">
+                            {item.title}
+                          </p>
+                          <p className="mt-2 flex items-center gap-1.5 text-sm text-[#697873]">
+                            <MapPin size={14} /> {item.location}
+                          </p>
+                        </div>
+                        <span className="shrink-0 rounded-full bg-[#F1F4EB] px-3 py-2 text-xs font-bold text-[#4F623B]">
+                          {formatVolume(item.volume, 'т')}
+                        </span>
+                      </div>
+                      <p className="mt-2 px-2 text-sm font-semibold text-[#173F35]">
+                        {formatPricePer(item.pricePerTon, 'т')}
+                      </p>
+                    </Link>
+                  </motion.div>
+                );
+              })}
+            </motion.div>
+          )}
+        </div>
+      </section>
+
+      {/* Цикл — stacked cards как в Figma */}
+      <section className="overflow-hidden bg-[#EAF3D7] px-5 py-20 lg:px-10 lg:py-28">
+        <div className="mx-auto grid max-w-[1360px] items-center gap-16 lg:grid-cols-[.82fr_1.18fr]">
+          <Reveal>
+            <p className="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-[#788B4A]">
+              Один связанный цикл
+            </p>
+            <h2 className="text-4xl font-bold leading-[1.05] tracking-[-0.045em] text-[#173F35] md:text-6xl">
+              От излишков к сертифицированному продукту
+            </h2>
+            <p className="mt-6 max-w-lg text-base leading-7 text-[#52645D]">
+              Каждый переход документирован. Команда видит происхождение, статус
+              переработки и влияние в одном месте.
+            </p>
+            <Link to="/recycling" className="mt-8 inline-block">
+              <span className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#173F35] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#225548]">
+                Открыть сеть <ArrowRight size={17} />
+              </span>
+            </Link>
+          </Reveal>
+          <div className="relative min-h-[480px] lg:min-h-[560px]">
+            {[
+              {
+                n: '01',
+                title: 'Поставка',
+                copy: 'Хозяйства размещают проверенные побочные продукты.',
+                icon: Sprout,
+                pos: 'left-0 top-0 rotate-[-3deg]',
+              },
+              {
+                n: '02',
+                title: 'Переработка',
+                copy: 'Операторы принимают и сертифицируют партию.',
+                icon: Factory,
+                pos: 'left-[8%] top-[130px] rotate-[2deg] sm:left-[11%] sm:top-[145px]',
+              },
+              {
+                n: '03',
+                title: 'Производство',
+                copy: 'Материал становится прослеживаемой продукцией.',
+                icon: Box,
+                pos: 'left-[16%] top-[260px] rotate-[-1deg] sm:left-[22%] sm:top-[290px]',
+              },
+            ].map((step, index) => (
+              <motion.div
+                key={step.n}
+                initial={reduce ? false : { opacity: 0, y: 50 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.65, delay: index * 0.14, ease }}
+                whileHover={reduce ? undefined : { scale: 1.02, rotate: 0, zIndex: 10 }}
+                className={`absolute w-[min(100%,420px)] rounded-[28px] border border-white bg-[#FDFEFA] p-7 shadow-[0_24px_70px_rgba(23,63,53,.16)] ${step.pos}`}
+              >
+                <div className="flex items-start gap-5">
+                  <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-[#173F35] text-[#EAF3D7]">
+                    <step.icon size={22} />
+                  </span>
+                  <div>
+                    <span className="text-xs font-extrabold tracking-[0.18em] text-[#A0AC7C]">
+                      {step.n}
+                    </span>
+                    <h3 className="mt-2 text-2xl font-bold tracking-[-0.03em] text-[#173F35]">
+                      {step.title}
+                    </h3>
+                    <p className="mt-2 text-sm leading-6 text-[#61716B]">{step.copy}</p>
+                  </div>
+                </div>
+              </motion.div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* КАК ЭТО РАБОТАЕТ */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-12 md:py-20">
-        <div className="max-w-2xl mb-8 md:mb-14">
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-dark tracking-tightest mb-3 md:mb-4">
-            Как это работает
-          </h2>
-          <p className="text-base sm:text-lg text-text leading-relaxed">
-            Четыре шага от сырья до готовой продукции и обратно в производство.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
-          {features.map((feature, idx) => (
-            <Card key={idx} className="!p-5 md:!p-6">
-              <div className="w-10 h-10 md:w-11 md:h-11 bg-sage-light rounded-xl flex items-center justify-center mb-4 md:mb-5">
-                <feature.icon className="w-5 h-5 text-sage-dark" strokeWidth={2.2} />
+      {/* Продукция — цветные плашки, без фото */}
+      <section className="bg-[#F6F7F1] px-5 py-20 lg:px-10 lg:py-28">
+        <div className="mx-auto max-w-[1360px]">
+          <Reveal>
+            <div className="mb-10 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+              <div className="max-w-2xl">
+                <p className="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-[#788B4A]">
+                  Маркетплейс
+                </p>
+                <h2 className="text-balance text-3xl font-bold leading-[1.08] tracking-[-0.04em] text-[#173F35] md:text-5xl">
+                  Продукция с понятным происхождением
+                </h2>
+                <p className="mt-4 max-w-xl text-base leading-7 text-[#52645D]">
+                  Готовые изделия из восстановленного сельхозсырья.
+                </p>
               </div>
-              <h3 className="font-bold text-base text-dark mb-2 tracking-tight">
-                {feature.title}
-              </h3>
-              <p className="text-sm text-text leading-relaxed">
-                {feature.description}
-              </p>
-            </Card>
-          ))}
+              <Link
+                to="/catalog/products"
+                className="flex items-center gap-2 text-sm font-bold text-[#173F35]"
+              >
+                Весь каталог <ArrowRight size={17} />
+              </Link>
+            </div>
+          </Reveal>
+
+          {loading && (
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {[0, 1, 2, 3].map((i) => (
+                <div
+                  key={i}
+                  className="h-64 animate-pulse rounded-[28px] border border-[#DDE5D8] bg-white"
+                />
+              ))}
+            </div>
+          )}
+
+          {!loading && products.length === 0 && (
+            <p className="text-sm text-[#65756F]">
+              Пока нет продукции.{' '}
+              <Link to="/add" className="font-semibold text-[#788B4A] hover:underline">
+                Добавить изделие
+              </Link>
+            </p>
+          )}
+
+          {!loading && products.length > 0 && (
+            <motion.div
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, margin: '-70px' }}
+              variants={{ visible: { transition: { staggerChildren: 0.08 } } }}
+              className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4"
+            >
+              {products.map((item, i) => {
+                const Icon = productIcon(item.category);
+                return (
+                  <motion.div
+                    key={item.id}
+                    variants={reveal}
+                    transition={{ duration: 0.55, ease }}
+                  >
+                    <Link
+                      to={`/product/${item.id}`}
+                      className="group block rounded-[28px] border border-[#DDE5D8] bg-white p-4 shadow-[0_15px_45px_rgba(23,63,53,.06)] transition-transform duration-300 hover:-translate-y-1"
+                    >
+                      <div
+                        className={`relative grid h-36 place-items-center rounded-[20px] ${productTones[i % productTones.length]}`}
+                      >
+                        <span className="absolute left-3 top-3 rounded-full bg-white/80 px-2.5 py-1 text-[10px] font-bold text-[#173F35]">
+                          {item.category}
+                        </span>
+                        <span className="grid size-14 place-items-center rounded-full border border-white/60 bg-white/40 text-[#173F35]">
+                          <Icon className="size-6" strokeWidth={1.6} />
+                        </span>
+                      </div>
+                      <div className="p-2 pt-4">
+                        <p className="text-xs text-[#697873]">
+                          {item.location || '—'}
+                        </p>
+                        <p className="mt-1 text-base font-bold tracking-[-0.02em] text-[#173F35] line-clamp-2">
+                          {item.title}
+                        </p>
+                        <p className="mt-3 text-sm font-semibold text-[#173F35]">
+                          {item.unit
+                            ? formatPricePer(item.price, item.unit)
+                            : formatPrice(item.price)}
+                        </p>
+                      </div>
+                    </Link>
+                  </motion.div>
+                );
+              })}
+            </motion.div>
+          )}
         </div>
       </section>
 
       {/* CTA */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-12 md:py-20">
-        <div className="relative bg-dark rounded-3xl md:rounded-[28px] p-8 sm:p-12 md:p-20 text-center overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-br from-sage/20 via-transparent to-transparent pointer-events-none" />
-
-          <div className="relative">
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tightest mb-4 md:mb-5 text-white">
-              Присоединяйтесь к экосистеме
-            </h2>
-            <p className="text-base sm:text-lg text-white/70 mb-8 md:mb-10 max-w-xl mx-auto leading-relaxed">
-              Разместите сырьё или найдите партнёров для производства биоразлагаемой продукции.
+      <section className="bg-[#173F35] px-5 py-16 lg:px-10">
+        <div className="mx-auto flex max-w-[1360px] flex-col items-start justify-between gap-6 md:flex-row md:items-center">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#A9C66A]">
+              Запустить цикл
             </p>
-            <Link to="/register" className="inline-block w-full sm:w-auto">
-              <Button
-                size="lg"
-                fullWidth
-                className="bg-white text-dark hover:bg-cream sm:w-auto"
-              >
-                Начать бесплатно
-                <ArrowRight className="w-4 h-4" strokeWidth={2.5} />
-              </Button>
-            </Link>
+            <h2 className="mt-3 text-3xl font-bold tracking-[-0.04em] text-white md:text-4xl">
+              Пусть побочные продукты работают
+            </h2>
           </div>
+          <Link to="/add">
+            <span className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-white px-6 text-sm font-semibold text-[#173F35] transition-colors hover:bg-[#EAF3D7]">
+              Бесплатное объявление <ArrowRight size={17} />
+            </span>
+          </Link>
         </div>
       </section>
     </div>

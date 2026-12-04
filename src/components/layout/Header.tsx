@@ -1,28 +1,45 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Leaf, User, PlusCircle, LogOut, Menu, X, Shield } from 'lucide-react';
-import { Button } from '../ui/Button';
+import { LogOut, Menu, Plus, X, Shield } from 'lucide-react';
+import { LogoMark } from '../ui/LogoMark';
 import { useAuth } from '../../context/AuthContext';
+import { canSeeOrders, canSellRaw, canSellProducts } from '../../lib/roles';
 
 export const Header = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { user, profile, signOut } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const isHome = location.pathname === '/';
 
-  const baseLinks = [
-    { to: '/', label: 'Главная' },
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  const publicLinks = [
     { to: '/catalog/raw', label: 'Сырьё' },
     { to: '/catalog/products', label: 'Продукция' },
-    { to: '/recycling', label: 'Переработка' },
+    { to: '/recycling', label: 'Сеть переработки' },
+    { to: '/premium', label: 'Подписки' },
   ];
 
-  const navLinks =
-    profile?.role === 'admin'
-      ? [...baseLinks, { to: '/admin', label: 'Админка' }]
-      : baseLinks;
+  const authLinks =
+    user && canSeeOrders(profile?.role)
+      ? [
+          { to: '/orders', label: 'Заказы' },
+          { to: '/tracking', label: 'Доставка' },
+        ]
+      : [];
 
-      
+  const navLinks = [
+    ...publicLinks,
+    ...authLinks,
+    ...(profile?.role === 'admin' ? [{ to: '/admin', label: 'Админка' }] : []),
+  ];
 
   const handleSignOut = async () => {
     await signOut();
@@ -31,161 +48,160 @@ export const Header = () => {
   };
 
   const closeMenu = () => setMenuOpen(false);
+  const isActive = (to: string) => location.pathname.startsWith(to);
 
   return (
-    <header className="sticky top-0 z-50 bg-white/75 backdrop-blur-xl border-b border-line">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-        {/* Логотип */}
-        <Link
-          to="/"
-          className="flex items-center gap-2 group shrink-0"
-          onClick={closeMenu}
-        >
-          <div className="bg-sage p-2 rounded-xl group-hover:bg-sage-dark transition-colors">
-            <Leaf className="w-5 h-5 text-white" strokeWidth={2.5} />
-          </div>
-          <span className="text-lg font-extrabold text-dark tracking-tight">
-            ЭкоЦикл
+    <header
+      className={`sticky top-0 z-50 border-b transition-all duration-300 ${
+        isHome && !scrolled && !menuOpen
+          ? 'border-white/30 bg-[#F6F7F1]/72 backdrop-blur-md'
+          : 'border-[#DDE5D8] bg-[#F6F7F1]/95 backdrop-blur-md'
+      }`}
+    >
+      <div className="mx-auto flex h-[72px] max-w-[1440px] items-center justify-between px-5 lg:px-10">
+        <Link to="/" className="flex items-center gap-2.5 text-[#173F35]" onClick={closeMenu}>
+          <span className="grid size-9 place-items-center rounded-full bg-[#173F35] text-[#EAF3D7]">
+            <LogoMark className="w-[18px] h-[18px]" strokeWidth={2.4} />
           </span>
+          <span className="text-[19px] font-extrabold tracking-[-0.04em]">ЭкоЦикл</span>
         </Link>
 
-        {/* Навигация — desktop */}
-        <nav className="hidden md:flex items-center gap-1 flex-1 justify-center">
-          {navLinks.map((link) => {
-            const isActive = location.pathname === link.to;
-            const isAdmin = link.to === '/admin';
-            return (
-              <Link
-                key={link.to}
-                to={link.to}
-                className={`
-                  flex items-center gap-1.5 px-3.5 py-2 rounded-btn text-sm font-medium transition-colors
-                  ${isActive
-                    ? 'bg-sage-light text-sage-dark'
-                    : 'text-text hover:text-dark hover:bg-cream'}
-                `}
-              >
-                {isAdmin && <Shield className="w-3.5 h-3.5" strokeWidth={2.2} />}
-                {link.label}
-              </Link>
-            );
-          })}
+        <nav className="hidden items-center gap-7 lg:flex">
+          {navLinks.map((link) => (
+            <Link
+              key={link.to}
+              to={link.to}
+              className={`text-[13px] font-semibold transition-colors hover:text-[#788B4A] ${
+                isActive(link.to) ? 'text-[#788B4A]' : 'text-[#173F35]'
+              }`}
+            >
+              {link.label}
+            </Link>
+          ))}
         </nav>
 
-        {/* Действия — desktop */}
-        <div className="hidden md:flex items-center gap-2 shrink-0">
+        <div className="hidden items-center gap-2 lg:flex">
           {user ? (
             <>
-              <Link to="/add">
-                <Button variant="ghost" size="sm">
-                  <PlusCircle className="w-4 h-4" strokeWidth={2} />
+              <Link
+                to="/profile"
+                className="flex h-11 items-center gap-2 rounded-full border border-[#173F35]/15 bg-white/80 pl-1.5 pr-4 text-sm font-semibold text-[#173F35]"
+              >
+                <span className="grid size-8 place-items-center rounded-full bg-[#A9C66A] text-xs font-bold">
+                  {(profile?.name || 'U').slice(0, 1).toUpperCase()}
+                </span>
+                {profile?.name?.split(' ')[0] || 'Профиль'}
+              </Link>
+              {(canSellRaw(profile?.role) || canSellProducts(profile?.role)) && (
+                <Link
+                  to="/add"
+                  className="inline-flex h-11 items-center gap-2 rounded-full bg-[#173F35] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#225548]"
+                >
+                  <Plus size={17} />
                   Разместить
-                </Button>
-              </Link>
-              <Link to="/profile">
-                <Button variant="outline" size="sm">
-                  <User className="w-4 h-4" strokeWidth={2} />
-                  {profile?.name?.split(' ')[0] ?? 'Профиль'}
-                </Button>
-              </Link>
-              <Button variant="ghost" size="sm" onClick={handleSignOut}>
-                <LogOut className="w-4 h-4" strokeWidth={2} />
-              </Button>
+                </Link>
+              )}
+              {profile?.role === 'admin' && (
+                <Link
+                  to="/admin"
+                  className="grid size-10 place-items-center rounded-full text-[#173F35] hover:bg-white/70"
+                >
+                  <Shield size={18} />
+                </Link>
+              )}
+              <button
+                type="button"
+                onClick={handleSignOut}
+                className="grid size-10 place-items-center rounded-full text-[#65756F] hover:bg-white/70"
+                aria-label="Выйти"
+              >
+                <LogOut size={18} />
+              </button>
             </>
           ) : (
             <>
-              <Link to="/add">
-                <Button variant="ghost" size="sm">
-                  <PlusCircle className="w-4 h-4" strokeWidth={2} />
-                  Разместить
-                </Button>
+              <Link
+                to="/login"
+                className="px-3 py-2 text-sm font-semibold text-[#173F35] hover:text-[#788B4A]"
+              >
+                Войти
               </Link>
-              <Link to="/login">
-                <Button variant="primary" size="sm">
-                  <User className="w-4 h-4" strokeWidth={2} />
-                  Войти
-                </Button>
+              <Link
+                to="/add"
+                className="inline-flex h-11 items-center gap-2 rounded-full bg-[#173F35] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#225548]"
+              >
+                <Plus size={17} />
+                Разместить
               </Link>
             </>
           )}
         </div>
 
-        {/* Кнопка меню — mobile */}
         <button
-          className="md:hidden p-2 rounded-btn text-dark hover:bg-cream transition-colors"
+          type="button"
+          className="grid size-11 place-items-center text-[#173F35] lg:hidden"
           onClick={() => setMenuOpen((v) => !v)}
-          aria-label={menuOpen ? 'Закрыть меню' : 'Открыть меню'}
+          aria-label="Меню"
         >
-          {menuOpen ? (
-            <X className="w-6 h-6" strokeWidth={2} />
-          ) : (
-            <Menu className="w-6 h-6" strokeWidth={2} />
-          )}
+          {menuOpen ? <X /> : <Menu />}
         </button>
       </div>
 
-      {/* Выпадающее меню — mobile */}
       {menuOpen && (
-        <div className="md:hidden border-t border-line bg-white">
-          <nav className="px-4 py-4 space-y-1">
-            {navLinks.map((link) => {
-              const isActive = location.pathname === link.to;
-              const isAdmin = link.to === '/admin';
-              return (
+        <div className="border-t border-[#DDE5D8] bg-[#F6F7F1] p-5 lg:hidden">
+          <nav className="flex flex-col gap-1">
+            {navLinks.map((link) => (
+              <Link
+                key={link.to}
+                to={link.to}
+                onClick={closeMenu}
+                className="rounded-xl px-3 py-3 text-left font-semibold text-[#173F35] hover:bg-white"
+              >
+                {link.label}
+              </Link>
+            ))}
+            {user ? (
+              <>
                 <Link
-                  key={link.to}
-                  to={link.to}
+                  to="/profile"
                   onClick={closeMenu}
-                  className={`
-                    flex items-center gap-2 px-4 py-3 rounded-btn text-base font-medium transition-colors
-                    ${isActive
-                      ? 'bg-sage-light text-sage-dark'
-                      : 'text-text hover:bg-cream'}
-                  `}
+                  className="rounded-xl px-3 py-3 text-left font-semibold text-[#173F35] hover:bg-white"
                 >
-                  {isAdmin && <Shield className="w-4 h-4" strokeWidth={2.2} />}
-                  {link.label}
+                  Профиль
                 </Link>
-              );
-            })}
-
-            <div className="pt-3 mt-3 border-t border-line space-y-2">
-              {user ? (
-                <>
-                  <Link to="/add" onClick={closeMenu}>
-                    <Button variant="outline" size="md" fullWidth>
-                      <PlusCircle className="w-4 h-4" strokeWidth={2} />
-                      Разместить
-                    </Button>
-                  </Link>
-                  <Link to="/profile" onClick={closeMenu}>
-                    <Button variant="primary" size="md" fullWidth>
-                      <User className="w-4 h-4" strokeWidth={2} />
-                      {profile?.name?.split(' ')[0] ?? 'Профиль'}
-                    </Button>
-                  </Link>
-                  <Button variant="ghost" size="md" fullWidth onClick={handleSignOut}>
-                    <LogOut className="w-4 h-4" strokeWidth={2} />
-                    Выйти
-                  </Button>
-                </>
-              ) : (
-                <>
-                  <Link to="/add" onClick={closeMenu}>
-                    <Button variant="outline" size="md" fullWidth>
-                      <PlusCircle className="w-4 h-4" strokeWidth={2} />
-                      Разместить
-                    </Button>
-                  </Link>
-                  <Link to="/login" onClick={closeMenu}>
-                    <Button variant="primary" size="md" fullWidth>
-                      <User className="w-4 h-4" strokeWidth={2} />
-                      Войти
-                    </Button>
-                  </Link>
-                </>
-              )}
-            </div>
+                <Link
+                  to="/add"
+                  onClick={closeMenu}
+                  className="mt-2 inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#173F35] text-sm font-semibold text-white"
+                >
+                  <Plus size={17} /> Разместить
+                </Link>
+                <button
+                  type="button"
+                  onClick={handleSignOut}
+                  className="mt-1 rounded-xl px-3 py-3 text-left font-semibold text-[#65756F]"
+                >
+                  Выйти
+                </button>
+              </>
+            ) : (
+              <>
+                <Link
+                  to="/login"
+                  onClick={closeMenu}
+                  className="rounded-xl px-3 py-3 text-left font-semibold text-[#173F35] hover:bg-white"
+                >
+                  Войти
+                </Link>
+                <Link
+                  to="/add"
+                  onClick={closeMenu}
+                  className="mt-2 inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#173F35] text-sm font-semibold text-white"
+                >
+                  <Plus size={17} /> Разместить
+                </Link>
+              </>
+            )}
           </nav>
         </div>
       )}

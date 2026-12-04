@@ -62,7 +62,7 @@ export const AdminPage = () => {
     return (
       <div className="max-w-4xl mx-auto px-4 py-16 text-center">
         <Shield className="w-12 h-12 mx-auto text-muted mb-4" strokeWidth={1.5} />
-        <h1 className="text-2xl font-extrabold text-dark mb-3">
+        <h1 className="text-2xl font-bold text-dark mb-3">
           Доступ только для админа
         </h1>
         <p className="text-text mb-8">
@@ -117,7 +117,7 @@ export const AdminPage = () => {
           <Shield className="w-5 h-5 text-sage-dark" strokeWidth={2.2} />
         </div>
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-dark tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-bold text-dark tracking-tight">
             Админ-панель
           </h1>
           <p className="text-sm text-muted">Управление заявками на переработку</p>
@@ -133,7 +133,7 @@ export const AdminPage = () => {
         ].map((c, i) => (
           <Card key={i} className="!p-4 md:!p-5">
             <c.icon className="w-4 h-4 text-olive mb-2" strokeWidth={2} />
-            <div className="text-2xl md:text-3xl font-extrabold text-dark tracking-tight">
+            <div className="text-2xl md:text-3xl font-bold text-dark tracking-tight">
               {c.value}
             </div>
             <div className="text-xs text-muted mt-1">{c.label}</div>

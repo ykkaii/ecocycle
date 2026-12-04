@@ -7,37 +7,42 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Основные поверхности
-        cream: '#F7F9F4',        // фон страницы — мягкий бело-зелёный
-        surface: '#FFFFFF',      // карточки
-        line: '#EAEEE4',         // тонкие границы
-
-        // Брендовые цвета
-        sage: '#7CA982',         // основной (глубже прежнего — лучше контраст)
-        'sage-dark': '#5D8B65',  // ховер
-        'sage-light': '#E8F0E3', // мягкие фоны, бейджи
-        lime: '#C9D9B8',         // вторичный акцент
-        olive: '#8B9B7E',        // границы, иконки
-
-        // Текст
-        dark: '#1A2419',         // почти чёрный с тёплым оттенком
-        text: '#5A6354',         // второстепенный текст
-        muted: '#8A9384',        // подписи
+        // Брендбук ЭкоЦикл
+        pine: '#173F35',
+        olive: '#788B4A',
+        'olive-dark': '#5F7038',
+        leaf: '#A9C66A',
+        lime: '#EAF3D7',
+        milk: '#F6F7F1',
+        surface: '#FFFFFF',
+        ink: '#1F302B',
+        muted: '#65736C',
+        teal: '#2D7775',
+        line: '#DDE5D8',
+        // алиасы для существующего кода
+        cream: '#F6F7F1',
+        dark: '#173F35',
+        text: '#1F302B',
+        sage: '#788B4A',
+        'sage-dark': '#5F7038',
+        'sage-light': '#EAF3D7',
       },
       fontFamily: {
-        sans: ['Manrope', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'sans-serif'],
+        sans: ['Manrope', 'system-ui', '-apple-system', 'sans-serif'],
+        display: ['Manrope', 'system-ui', 'sans-serif'],
       },
       borderRadius: {
-        'card': '20px',
-        'btn': '12px',
+        'card': '16px',
+        'btn': '10px',
+        'pill': '999px',
       },
       boxShadow: {
-        'soft': '0 1px 2px rgba(26, 36, 25, 0.03), 0 4px 16px rgba(26, 36, 25, 0.04)',
-        'hover': '0 4px 24px rgba(26, 36, 25, 0.08)',
-        'glow': '0 0 0 4px rgba(124, 169, 130, 0.12)',
+        soft: '0 1px 2px rgba(23, 63, 53, 0.04)',
+        hover: '0 2px 8px rgba(23, 63, 53, 0.06)',
+        elevated: '0 4px 16px rgba(23, 63, 53, 0.08)',
       },
       letterSpacing: {
-        'tightest': '-0.04em',
+        tightest: '-0.02em',
       },
     },
   },

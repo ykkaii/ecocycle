@@ -1,23 +1,22 @@
-import type { ReactNode } from 'react';
+import type { ReactNode, HTMLAttributes } from 'react';
 
-interface CardProps {
+interface Props extends HTMLAttributes<HTMLDivElement> {
   children: ReactNode;
-  className?: string;
   hover?: boolean;
 }
 
-export const Card = ({ children, className = '', hover = true }: CardProps) => {
-  return (
-    <div
-      className={`
-        bg-surface rounded-card border border-line p-6
-        ${hover
-          ? 'transition-all duration-300 hover:shadow-hover hover:-translate-y-0.5 hover:border-sage-light'
-          : 'shadow-soft'}
-        ${className}
-      `}
-    >
-      {children}
-    </div>
-  );
-};
+export const Card = ({
+  children,
+  hover = true,
+  className = '',
+  ...rest
+}: Props) => (
+  <div
+    className={`bg-white border border-line rounded-card p-5 ${
+      hover ? 'hover:border-olive/40 transition-colors' : ''
+    } ${className}`}
+    {...rest}
+  >
+    {children}
+  </div>
+);
