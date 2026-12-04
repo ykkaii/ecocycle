@@ -1,5 +1,4 @@
 import { useState, useEffect, useMemo } from 'react';
-import { Search } from 'lucide-react';
 import { FilterBar } from '../components/features/FilterBar';
 import type { Filters } from '../components/features/FilterBar';
 import { Pagination } from '../components/features/Pagination';

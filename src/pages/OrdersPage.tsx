@@ -26,7 +26,7 @@ import {
 import { formatPrice } from '../utils/format';
 import type { Order } from '../types';
 import { useAuth } from '../context/AuthContext';
-import { canFulfillOrders, canSeeOrders } from '../lib/roles';
+import { canFulfillOrders } from '../lib/roles';
 
 type Tab = 'all' | 'seller' | 'notifications';
 
@@ -112,12 +112,10 @@ export const OrdersPage = () => {
               ? [
                   {
                     id: 'seller' as Tab,
-                    label: `Продажи${awaiting.length ? ` (${awaiting.length})` : ''}`,
-                  },
+                    label: `Продажи${awaiting.length ? ` (${awaiting.length})` : ''}`},
                   {
                     id: 'notifications' as Tab,
-                    label: `Уведомления${unread ? ` (${unread})` : ''}`,
-                  },
+                    label: `Уведомления${unread ? ` (${unread})` : ''}`},
                 ]
               : []),
           ] as const

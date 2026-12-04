@@ -93,40 +93,41 @@ export type DealItemKind = 'raw' | 'product';
 
 export type DealStatus =
   | 'pending'
-  | 'paid'
-  | 'confirmed'
-  | 'shipped'
-  | 'delivered'
+  | 'accepted'
+  | 'rejected'
+  | 'completed'
   | 'cancelled';
 
 export interface Deal {
   id: string;
-  itemId: string;
   itemKind: DealItemKind;
+  itemId: string;
   itemTitle: string;
   buyerId: string;
-  buyerName?: string;
+  buyerName: string;
+  buyerEmail?: string | null;
   sellerId: string;
-  sellerName?: string;
-  quantity: number;
-  unitLabel?: string;
-  price: number;
-  total: number;
+  sellerName: string;
+  volume: number;
+  pricePerUnit: number;
+  totalPrice: number;
+  message?: string | null;
   status: DealStatus;
   createdAt: string;
-  updatedAt?: string;
+  updatedAt: string;
 }
 
 export interface Review {
   id: string;
   itemId: string;
   itemKind?: DealItemKind;
+  authorId?: string;
   authorName: string;
   rating: number;
-  comment: string;
+  comment?: string;
+  text?: string;
   createdAt: string;
 }
-
 
 export type OrderStatus =
   | 'created'

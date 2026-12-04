@@ -136,7 +136,7 @@ export const HomePage = () => {
           >
             <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-[#173F35]/15 bg-white/70 px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-[#173F35] backdrop-blur-sm">
               <Leaf size={14} className="text-[#788B4A]" />
-              Платформа замкнутого цикла 
+              Циркулярный маркетплейс материалов
             </div>
             <h1 className="text-balance text-[48px] font-extrabold leading-[0.94] tracking-[-0.06em] text-[#173F35] sm:text-[64px] lg:text-[84px]">
               Отходы становятся ресурсом
