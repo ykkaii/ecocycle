@@ -3,7 +3,6 @@ import {
   X,
   CheckCircle2,
   CreditCard,
-  Info,
   Package,
   Wallet,
   Bell,

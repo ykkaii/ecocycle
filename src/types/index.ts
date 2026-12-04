@@ -89,14 +89,44 @@ export interface RecyclingRequest {
   createdAt: string;
 }
 
+export type DealItemKind = 'raw' | 'product';
+
+export type DealStatus =
+  | 'pending'
+  | 'paid'
+  | 'confirmed'
+  | 'shipped'
+  | 'delivered'
+  | 'cancelled';
+
+export interface Deal {
+  id: string;
+  itemId: string;
+  itemKind: DealItemKind;
+  itemTitle: string;
+  buyerId: string;
+  buyerName?: string;
+  sellerId: string;
+  sellerName?: string;
+  quantity: number;
+  unitLabel?: string;
+  price: number;
+  total: number;
+  status: DealStatus;
+  createdAt: string;
+  updatedAt?: string;
+}
+
 export interface Review {
   id: string;
   itemId: string;
+  itemKind?: DealItemKind;
   authorName: string;
   rating: number;
   comment: string;
   createdAt: string;
 }
+
 
 export type OrderStatus =
   | 'created'
