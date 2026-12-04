@@ -27,10 +27,28 @@ export const RegisterPage = () => {
     setError('');
     setLoading(true);
 
-    // 1. Создаём пользователя в auth.users
+    // Роли, допустимые constraint profiles_role_check (см. supabase/migrations)
+    const allowedRoles = new Set([
+      'supplier',
+      'manufacturer',
+      'buyer',
+      'recycler',
+      'logistics',
+      'admin',
+    ]);
+    const role = allowedRoles.has(form.role) ? form.role : 'buyer';
+
+    // 1. Создаём пользователя; роль в metadata — для триггеров на auth.users
     const { data, error: signUpError } = await supabase.auth.signUp({
       email: form.email,
       password: form.password,
+      options: {
+        data: {
+          name: form.name,
+          role,
+          company: form.company || null,
+        },
+      },
     });
 
     if (signUpError) {
@@ -45,17 +63,24 @@ export const RegisterPage = () => {
       return;
     }
 
-    // 2. Создаём запись в profiles
-    const { error: profileError } = await supabase.from('profiles').insert({
-      id: data.user.id,
-      name: form.name,
-      role: form.role,
-      company: form.company || null,
-      email: form.email,
-    });
+    // 2. Профиль: upsert — если триггер уже создал строку
+    const { error: profileError } = await supabase.from('profiles').upsert(
+      {
+        id: data.user.id,
+        name: form.name,
+        role,
+        company: form.company || null,
+        email: form.email,
+      },
+      { onConflict: 'id' }
+    );
 
     if (profileError) {
-      setError(profileError.message);
+      setError(
+        profileError.message.includes('profiles_role_check')
+          ? 'Роль не разрешена в базе. Выполните SQL из supabase/migrations/fix_profiles_role_check.sql в Supabase SQL Editor.'
+          : profileError.message
+      );
       setLoading(false);
       return;
     }

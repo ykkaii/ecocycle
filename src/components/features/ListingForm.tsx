@@ -4,6 +4,7 @@ import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
 import { Card } from '../ui/Card';
 import { supabase } from '../../lib/supabase';
+import { uploadListingImage } from '../../lib/upload';
 import { useAuth } from '../../context/AuthContext';
 import type { RawMaterial, Product } from '../../types';
 
@@ -33,6 +34,8 @@ export const ListingForm = ({
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [uploading, setUploading] = useState(false);
+  const [preview, setPreview] = useState<string | null>(null);
 
   const [form, setForm] = useState(() => {
     if (isEdit && initialData) {
@@ -206,13 +209,56 @@ export const ListingForm = ({
           />
         </div>
 
-        <Input
-          label="Ссылка на фото (необязательно)"
-          type="url"
-          placeholder="https://..."
-          value={form.imageUrl}
-          onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
-        />
+        <div className="space-y-2">
+          <label className="block text-sm font-medium text-dark mb-1.5">
+            Фото (необязательно)
+          </label>
+          {(preview || form.imageUrl) && (
+            <div className="overflow-hidden rounded-xl border border-line bg-cream">
+              <img
+                src={preview || form.imageUrl}
+                alt="Превью"
+                className="h-40 w-full object-cover"
+              />
+            </div>
+          )}
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/gif"
+            className="block w-full text-sm text-muted file:mr-3 file:rounded-full file:border-0 file:bg-pine file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white hover:file:bg-[#225548]"
+            disabled={uploading || loading}
+            onChange={async (e) => {
+              const file = e.target.files?.[0];
+              if (!file || !user) return;
+              setError('');
+              setUploading(true);
+              const localUrl = URL.createObjectURL(file);
+              setPreview(localUrl);
+              const { url, error: upErr } = await uploadListingImage(file, user.id);
+              setUploading(false);
+              if (upErr || !url) {
+                setError(upErr || 'Не удалось загрузить фото');
+                setPreview(null);
+                return;
+              }
+              setForm((f) => ({ ...f, imageUrl: url }));
+            }}
+          />
+          <p className="text-xs text-muted">JPEG, PNG, WebP до 5 МБ — или укажите ссылку ниже</p>
+          <Input
+            label="Ссылка на фото"
+            type="url"
+            placeholder="https://..."
+            value={form.imageUrl}
+            onChange={(e) => {
+              setForm({ ...form, imageUrl: e.target.value });
+              setPreview(null);
+            }}
+          />
+          {uploading && (
+            <p className="text-xs text-olive">Загрузка на сервер…</p>
+          )}
+        </div>
 
         {kind === 'raw' ? (
           <>

@@ -119,6 +119,7 @@ export function createReview(payload: {
     authorName: payload.authorName,
     rating: Math.min(5, Math.max(1, Math.round(payload.rating))),
     text: payload.text.trim(),
+    comment: payload.text.trim(),
     createdAt: new Date().toISOString(),
   };
   reviews.unshift(review);

@@ -89,6 +89,7 @@ export interface RecyclingRequest {
   createdAt: string;
 }
 
+
 export type DealItemKind = 'raw' | 'product';
 
 export type DealStatus =
@@ -124,7 +125,9 @@ export interface Review {
   authorId?: string;
   authorName: string;
   rating: number;
+  /** текст отзыва (data/reviews) */
   comment?: string;
+  /** текст отзыва (lib/deals) */
   text?: string;
   createdAt: string;
 }
