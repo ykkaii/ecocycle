@@ -33,8 +33,6 @@ export const RegisterPage = () => {
       'manufacturer',
       'buyer',
       'recycler',
-      'logistics',
-      'admin',
     ]);
     const role = allowedRoles.has(form.role) ? form.role : 'buyer';
 

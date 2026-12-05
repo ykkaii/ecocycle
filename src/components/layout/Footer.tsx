@@ -6,10 +6,10 @@ export const Footer = () => (
     <div className="mx-auto grid max-w-[1360px] gap-10 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
       <div>
         <Link to="/" className="flex items-center gap-2.5 text-[#173F35]">
-          <span className="grid size-9 place-items-center rounded-full bg-[#173F35] text-[#EAF3D7]">
-            <LogoMark className="w-[18px] h-[18px]" strokeWidth={2.4} />
+          <span className="grid size-11 shrink-0 place-items-center">
+            <LogoMark className="w-11 h-11 object-contain" />
           </span>
-          <span className="text-[19px] font-extrabold tracking-[-0.04em]">ЭкоЦикл</span>
+          <span className="text-[22px] font-extrabold tracking-[-0.035em]">ЭкоЦикл</span>
         </Link>
         <p className="mt-4 max-w-xs text-sm leading-6 text-[#65756F]">
           Замкнутый обмен сельскохозяйственными материалами и продукцией.

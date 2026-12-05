@@ -9,6 +9,7 @@ import { ProfilePage } from './pages/ProfilePage';
 import { AddListingPage } from './pages/AddListingPage';
 import { EditListingPage } from './pages/EditListingPage';
 import { RecyclingPage } from './pages/RecyclingPage';
+import { RecyclerPage } from './pages/RecyclerPage';
 import { AdminPage } from './pages/AdminPage';
 import { PremiumPage } from './pages/PremiumPage';
 import { OrdersPage } from './pages/OrdersPage';
@@ -33,6 +34,7 @@ function App() {
           <Route path="/add" element={<AddListingPage />} />
           <Route path="/edit/:kind/:id" element={<EditListingPage />} />
           <Route path="/recycling" element={<RecyclingPage />} />
+          <Route path="/recycler" element={<RecyclerPage />} />
           <Route path="/admin" element={<AdminPage />} />
         </Routes>
       </Layout>

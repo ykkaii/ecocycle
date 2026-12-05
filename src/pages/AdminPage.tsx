@@ -1,269 +1,110 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { Shield, CheckCircle2, XCircle, Clock, Loader2 } from 'lucide-react';
-import { Button } from '../components/ui/Button';
-import { Card } from '../components/ui/Card';
+import { Navigate } from 'react-router-dom';
+import { Wallet, ShoppingBag, CreditCard, CheckCircle2, Trash2, Search, RefreshCw, LayoutDashboard, Users, Package, Boxes, History, List, MessageSquare } from 'lucide-react';
 import { Badge } from '../components/ui/Badge';
 import { useAuth } from '../context/AuthContext';
-import {
-  fetchAllRecyclingRequests,
-  updateRecyclingRequestStatus,
-} from '../lib/api';
-import {
-  PRODUCT_CATEGORIES,
-  RAW_MATERIAL_TYPES,
-  RECYCLING_STATUSES,
-} from '../utils/constants';
-import { formatDate } from '../utils/format';
-import type { RecyclingRequest, RecyclingStatus } from '../types';
-
+import { supabase } from '../lib/supabase';
+import { getPlatformFinanceSummary } from '../lib/adminFinance';
+import { getOrders } from '../lib/orders';
+import { formatPrice } from '../utils/format';
+import { ROLE_LABELS } from '../lib/roles';
+import type { UserRole } from '../types';
+import { PRODUCT_CATEGORIES, RAW_MATERIAL_TYPES } from '../utils/constants';
+type Row = Record<string, any>;
+const tables = ['profiles','raw_materials','products','recycling_requests','recycling_points','moderation_history','platform_categories','platform_feedback'] as const;
 export const AdminPage = () => {
-  const navigate = useNavigate();
-  const { user, profile, loading: authLoading } = useAuth();
-
-  const [requests, setRequests] = useState<RecyclingRequest[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [statusFilter, setStatusFilter] = useState<'' | RecyclingStatus>('');
-  const [updatingId, setUpdatingId] = useState<string | null>(null);
-  const [adminComment, setAdminComment] = useState('');
-  const [openId, setOpenId] = useState<string | null>(null);
-
-  const load = async () => {
-    setLoading(true);
-    try {
-      setRequests(await fetchAllRecyclingRequests());
-    } catch (err: any) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    if (profile?.role !== 'admin') return;
-    load();
-  }, [profile]);
-
-  if (authLoading) {
-    return (
-      <div className="max-w-4xl mx-auto px-4 py-16 text-center text-muted">
-        Загрузка...
-      </div>
-    );
-  }
-
-  if (!user) {
-    navigate('/login');
-    return null;
-  }
-
-  if (profile?.role !== 'admin') {
-    return (
-      <div className="max-w-4xl mx-auto px-4 py-16 text-center">
-        <Shield className="w-12 h-12 mx-auto text-muted mb-4" strokeWidth={1.5} />
-        <h1 className="text-2xl font-bold text-dark mb-3">
-          Доступ только для админа
-        </h1>
-        <p className="text-text mb-8">
-          У вашего аккаунта нет прав для просмотра этой страницы.
-        </p>
-        <Link to="/">
-          <Button variant="outline">На главную</Button>
-        </Link>
-      </div>
-    );
-  }
-
-  const handleStatusChange = async (
-    id: string,
-    status: RecyclingStatus
-  ) => {
-    setUpdatingId(id);
-    try {
-      await updateRecyclingRequestStatus(
-        id,
-        status,
-        status === 'rejected' ? adminComment : undefined
-      );
-      await load();
-      setAdminComment('');
-      setOpenId(null);
-    } catch (err: any) {
-      alert(err.message);
-    } finally {
-      setUpdatingId(null);
-    }
-  };
-
-  const filtered =
-    statusFilter === ''
-      ? requests
-      : requests.filter((r) => r.status === statusFilter);
-
-  const counts = {
-    pending: requests.filter((r) => r.status === 'pending').length,
-    in_progress: requests.filter((r) => r.status === 'in_progress').length,
-    completed: requests.filter((r) => r.status === 'completed').length,
-  };
-
-  const selectClasses =
-    'w-full px-4 py-2.5 rounded-btn border border-line bg-white text-dark text-sm focus:border-sage focus:ring-2 focus:ring-sage/20 outline-none transition-all cursor-pointer';
-
-  return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 md:py-8">
-      <div className="flex items-center gap-3 mb-6 md:mb-8">
-        <div className="w-11 h-11 bg-sage-light rounded-xl flex items-center justify-center">
-          <Shield className="w-5 h-5 text-sage-dark" strokeWidth={2.2} />
+ const {profile, user, loading} = useAuth();
+ const [finance,setFinance] = useState(getPlatformFinanceSummary);
+ const [rows,setRows] = useState<Record<string,Row[]>>({});
+ const [error,setError] = useState('');
+ const [busy,setBusy] = useState(false);
+ const [loadingData,setLoadingData] = useState(false);
+ const [notice,setNotice] = useState('');
+ const [search,setSearch] = useState('');
+ const [statusFilter,setStatusFilter] = useState('all');
+ const [deleteTarget,setDeleteTarget] = useState<{table:string; row:Row}|null>(null);
+ const [tab,setTab] = useState('analytics');
+ const [category,setCategory] = useState('');
+ const [categoryKind,setCategoryKind] = useState('raw');
+ const load = async () => {
+  setLoadingData(true);
+  const results = await Promise.all(tables.map(async t => {
+   const all:Row[]=[]; for(let offset=0;;offset+=500){
+    const result=await supabase.from(t).select('*').order('id').range(offset,offset+499);
+    if(result.error) return {data:all,error:result.error};
+    all.push(...(result.data??[])); if((result.data??[]).length<500) return {data:all,error:null};
+   }
+  }));
+  setLoadingData(false);
+  setRows(Object.fromEntries(tables.map((t,i)=>[t,results[i].data ?? []])));
+  setError(results.map((r,i)=>r.error ? `${tables[i]}: ${r.error.message}` : '').filter(Boolean).join('; '));
+ };
+ useEffect(()=>{ if(profile?.role==='admin') void load(); },[profile?.role]);
+ useEffect(()=>{ const refresh=()=>setFinance(getPlatformFinanceSummary()); window.addEventListener('ecocycle-order-update',refresh);window.addEventListener('ecocycle-finance-update',refresh);window.addEventListener('storage',refresh);return()=>{window.removeEventListener('ecocycle-order-update',refresh);window.removeEventListener('ecocycle-finance-update',refresh);window.removeEventListener('storage',refresh);};},[]);
+ const perform = async (action:()=>PromiseLike<{error:any}>, message:string) => {
+  setBusy(true);setError('');setNotice('');
+  try {const result=await action();if(result.error) throw result.error; await load();setNotice(message);return true;}
+  catch(e:any){setError(e.message??'Не удалось выполнить действие');return false;}finally{setBusy(false);}
+ };
+ const change = (table:string,id:string,patch:Row) => perform(()=>supabase.from(table).update(patch).eq('id',id).select('id').single(),'Изменения сохранены');
+ const moderate = (table:string,id:string,status:string)=>perform(()=>supabase.rpc('ecocycle_moderate',{target_table:table,target_id:id,new_status:status,reason_text:null}),'Статус объявления изменён');
+ const remove = async()=>{if(!deleteTarget)return;const {table,row}=deleteTarget; if(await perform(()=>supabase.rpc('ecocycle_delete_listing',{target_table:table,target_id:String(row.id)}),'Объявление удалено'))setDeleteTarget(null);};
+ const data=(t:string)=>rows[t]??[];
+ const orders=getOrders();
+ const matches=(r:Row)=>[r.title,r.name,r.email,r.company,r.location,r.type,r.category,r.body,r.id].some(v=>String(v??'').toLowerCase().includes(search.trim().toLowerCase()));
+ const listingTable=tab==='raw'?'raw_materials':'products';
+ const statusNames:Record<string,string>={approved:'Опубликовано',pending:'На модерации',rejected:'Отклонено',hidden:'Скрыто',deleted:'Удалено'};
+ const sections=[['analytics','Обзор',LayoutDashboard],['raw','Сырьё',Boxes],['products','Продукция',Package],['users','Пользователи',Users],['history','История',History],['categories','Справочники',List],['feedback','Отзывы и жалобы',MessageSquare]] as const;
+ const btn='px-3 py-2 rounded-lg border border-[#DDE5D8] bg-white hover:bg-[#EAF3D7] text-sm';
+ if(loading) return <p className="p-8">Загрузка...</p>;
+ if(!user) return <Navigate to="/login" replace/>;
+ if(profile?.role!=='admin') return <p className="p-8">Доступ запрещён</p>;
+ return <main className="max-w-[1440px] mx-auto p-4 md:p-8"><header className="mb-6 flex flex-wrap items-center justify-between gap-3"><div><p className="text-xs uppercase tracking-widest text-[#788B4A]">EcoCycle / Управление</p><h1 className="text-3xl font-bold text-[#173F35]">Панель администратора</h1><p className="text-sm text-[#65756F]">Каталоги, пользователи и аналитика платформы</p></div><button disabled={busy||loadingData} className={btn+' flex gap-2 items-center'} onClick={load}><RefreshCw size={16}/> {loadingData?'Загрузка…':'Обновить данные'}</button></header>
+ <div className="grid gap-5 lg:grid-cols-[220px_minmax(0,1fr)]"><aside><nav className="flex lg:flex-col flex-wrap gap-2 rounded-2xl border border-[#DDE5D8] bg-white p-3 lg:sticky lg:top-24">{sections.map(([id,label,Icon])=><button key={id} className={'flex items-center gap-2 px-3 py-3 rounded-xl text-sm text-left '+(tab===id?'bg-[#173F35] text-white':'hover:bg-[#EAF3D7] text-[#173F35]')} onClick={()=>{setTab(id);setSearch('');setStatusFilter('all');}}><Icon size={18}/>{label}{(id==='raw'||id==='products')&&<span className="ml-auto text-xs">{data(id==='raw'?'raw_materials':'products').length}</span>}</button>)}</nav></aside><div className="min-w-0 space-y-4">
+ {error&&<div role="alert" className="rounded-xl bg-red-50 border border-red-200 p-3 text-red-800 break-words">{error}</div>}{notice&&<div role="status" className="rounded-xl bg-green-50 p-3 text-green-800">{notice}</div>}
+ {loadingData&&<p role="status" className="text-sm text-[#65756F]">Обновляем данные из Supabase…</p>}
+ {['raw','products','users','feedback'].includes(tab)&&<div className="flex flex-wrap gap-2 items-center bg-white rounded-xl border p-3"><Search size={18}/><input aria-label="Поиск" className="flex-1 min-w-[150px] p-2 outline-none" placeholder="Поиск по названию, имени или ID" value={search} onChange={e=>setSearch(e.target.value)}/>{['raw','products'].includes(tab)&&<select className={btn} value={statusFilter} onChange={e=>setStatusFilter(e.target.value)}><option value="all">Все статусы</option>{Object.entries(statusNames).filter(([k])=>k!=='deleted').map(([k,v])=><option key={k} value={k}>{v}</option>)}</select>}</div>}
+ {tab==='analytics'&&<>
+      {/* Финансы платформы — демонстрационные данные localStorage */}
+      <section className="mb-6 rounded-[24px] border border-[#DDE5D8] bg-[#F3F6EC] p-4 md:mb-8 md:p-6">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-lg font-bold text-[#173F35]">Доход платформы</h2>
+            <p className="mt-1 text-xs text-[#65756F]">Комиссии с оплаченных сделок и платные тарифы</p>
+          </div>
+          <Badge variant="sage">Демо-отчёт</Badge>
         </div>
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-dark tracking-tight">
-            Админ-панель
-          </h1>
-          <p className="text-sm text-muted">Управление заявками на переработку</p>
-        </div>
-      </div>
-
-      {/* Счётчики */}
-      <div className="grid grid-cols-3 gap-3 md:gap-4 mb-6 md:mb-8">
-        {[
-          { label: 'Ожидают', value: counts.pending, icon: Clock },
-          { label: 'В работе', value: counts.in_progress, icon: Loader2 },
-          { label: 'Завершены', value: counts.completed, icon: CheckCircle2 },
-        ].map((c, i) => (
-          <Card key={i} className="!p-4 md:!p-5">
-            <c.icon className="w-4 h-4 text-olive mb-2" strokeWidth={2} />
-            <div className="text-2xl md:text-3xl font-bold text-dark tracking-tight">
-              {c.value}
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {[
+            { label: 'Общий доход', value: formatPrice(finance.totalRevenue), icon: Wallet },
+            { label: 'Комиссия с продаж', value: formatPrice(finance.salesCommission), icon: ShoppingBag },
+            { label: 'Доход от подписок', value: formatPrice(finance.subscriptionRevenue), icon: CreditCard },
+            { label: 'Активные подписки', value: String(finance.activeSubscriptions), icon: CheckCircle2 },
+          ].map((metric) => (
+            <div key={metric.label} className="rounded-2xl border border-[#DDE5D8] bg-white p-4">
+              <metric.icon className="mb-3 h-4 w-4 text-[#788B4A]" />
+              <p className="text-xl font-bold tracking-tight text-[#173F35]">{metric.value}</p>
+              <p className="mt-1 text-xs text-[#65756F]">{metric.label}</p>
             </div>
-            <div className="text-xs text-muted mt-1">{c.label}</div>
-          </Card>
-        ))}
-      </div>
-
-      {/* Фильтр */}
-      <div className="bg-surface border border-line rounded-card p-3 sm:p-4 mb-6">
-        <select
-          className={selectClasses}
-          value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value as '' | RecyclingStatus)}
-        >
-          <option value="">Все заявки ({requests.length})</option>
-          {Object.entries(RECYCLING_STATUSES).map(([value, label]) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
           ))}
-        </select>
-      </div>
-
-      {loading && <p className="text-muted">Загрузка заявок...</p>}
-      {error && (
-        <div className="bg-red-50 text-red-700 text-sm rounded-btn px-4 py-3 mb-4">
-          {error}
         </div>
-      )}
+        <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-xs text-[#65756F]">
+          <span>Оплаченных сделок: <strong className="text-[#173F35]">{finance.paidOrders}</strong></span>
+          <span>Платных активаций: <strong className="text-[#173F35]">{finance.subscriptionPayments.length}</strong></span>
+        </div>
+        <p className="mt-3 border-t border-[#DDE5D8] pt-3 text-[11px] leading-5 text-[#78847F]">
+          Данные демонстрационные и хранятся в localStorage текущего браузера. Реальные платежи, общая статистика пользователей и вывод средств требуют серверного учёта и подключения платёжного провайдера.
+        </p>
+      </section>
 
-      {!loading && filtered.length === 0 && (
-        <p className="text-center text-muted py-10">Заявок нет</p>
-      )}
 
-      <div className="space-y-3">
-        {filtered.map((req) => {
-          const isOpen = openId === req.id;
-          return (
-            <Card key={req.id} className="!p-4 md:!p-5">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap mb-2">
-                    <Badge variant="sage">
-                      {req.sourceKind === 'raw' ? 'Сырьё' : 'Продукция'}
-                    </Badge>
-                    {req.category && (
-                      <Badge variant="olive">
-                        {PRODUCT_CATEGORIES[req.category]}
-                      </Badge>
-                    )}
-                    {req.rawType && (
-                      <Badge variant="olive">
-                        {RAW_MATERIAL_TYPES[req.rawType]}
-                      </Badge>
-                    )}
-                    <Badge variant="lime">
-                      {RECYCLING_STATUSES[req.status]}
-                    </Badge>
-                  </div>
-                  <p className="font-semibold text-dark truncate">
-                    {req.userName} → {req.pointName}
-                  </p>
-                  <p className="text-xs text-muted mt-1">
-                    {req.volume} кг · {formatDate(req.createdAt)} · {req.userEmail}
-                  </p>
-                  {req.comment && (
-                    <p className="text-sm text-text mt-2 leading-relaxed">
-                      «{req.comment}»
-                    </p>
-                  )}
-                </div>
-
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setOpenId(isOpen ? null : req.id)}
-                >
-                  {isOpen ? 'Скрыть' : 'Управлять'}
-                </Button>
-              </div>
-
-              {isOpen && (
-                <div className="mt-5 pt-5 border-t border-line space-y-3">
-                  <div className="text-sm text-muted mb-3">
-                    Изменить статус:
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    {(['pending', 'accepted', 'in_progress', 'completed'] as RecyclingStatus[]).map(
-                      (s) => (
-                        <Button
-                          key={s}
-                          variant={req.status === s ? 'primary' : 'outline'}
-                          size="sm"
-                          disabled={updatingId === req.id || req.status === s}
-                          onClick={() => handleStatusChange(req.id, s)}
-                        >
-                          {RECYCLING_STATUSES[s]}
-                        </Button>
-                      )
-                    )}
-                  </div>
-
-                  <div className="pt-3 border-t border-line">
-                    <label className="block text-sm text-muted mb-2">
-                      Комментарий при отклонении (необязательно):
-                    </label>
-                    <textarea
-                      className="w-full px-4 py-2.5 rounded-btn border border-line bg-white text-dark text-sm focus:border-sage focus:ring-2 focus:ring-sage/20 outline-none transition-all"
-                      rows={2}
-                      value={adminComment}
-                      onChange={(e) => setAdminComment(e.target.value)}
-                      placeholder="Укажите причину отказа"
-                    />
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="mt-2 !text-red-600 !border-red-200 hover:!bg-red-50"
-                      disabled={updatingId === req.id}
-                      onClick={() => handleStatusChange(req.id, 'rejected')}
-                    >
-                      <XCircle className="w-4 h-4" strokeWidth={2} />
-                      Отклонить заявку
-                    </Button>
-                  </div>
-                </div>
-              )}
-            </Card>
-          );
-        })}
-      </div>
-    </div>
-  );
+ <div className="grid grid-cols-2 md:grid-cols-4 gap-3">{[['Пользователи',data('profiles').length],['Сырьё',data('raw_materials').length],['Продукция',data('products').length],['Сделки (демо)',orders.length],['Пункты приёма',data('recycling_points').length],['Заявки на переработку',data('recycling_requests').length],['Переработано, кг',data('recycling_requests').filter(r=>r.status==='completed').reduce((n,r)=>n+Number(r.volume),0)],['Оборот (демо)',formatPrice(orders.filter(o=>o.status!=='created').reduce((n,o)=>n+o.subtotal,0))]].map(([label,value])=><div key={label} className="rounded-xl bg-white border border-line p-4"><strong className="text-2xl">{value}</strong><p>{label}</p></div>)}</div>
+ <section className="bg-white p-4 rounded-xl border border-line"><h2 className="font-bold">Отчёт по категориям</h2>{(['raw_materials','products'] as const).map(t=>Object.entries(t==='raw_materials'?RAW_MATERIAL_TYPES:PRODUCT_CATEGORIES).map(([key,label])=><p key={key} className="flex justify-between py-2 border-b border-line">{String(label)} <strong>{data(t).filter(r=>r[t==='raw_materials'?'type':'category']===key).length}</strong></p>))}<button className={btn} onClick={()=>{const lines=['Категория;Объявления',...(['raw_materials','products'] as const).flatMap(t=>Object.entries(t==='raw_materials'?RAW_MATERIAL_TYPES:PRODUCT_CATEGORIES).map(([key,label])=>`${label};${data(t).filter(r=>r[t==='raw_materials'?'type':'category']===key).length}`))];const url=URL.createObjectURL(new Blob(['\uFEFF'+lines.join('\n')],{type:'text/csv'}));const a=document.createElement('a');a.href=url;a.download='categories.csv';a.click();URL.revokeObjectURL(url);}}>Скачать CSV</button></section>
+ <section className="bg-white p-4 rounded-xl"><h2 className="font-bold">Пользователи по ролям</h2>{Object.entries(ROLE_LABELS).map(([k,v])=><p key={k}>{v}: {data('profiles').filter(r=>r.role===k).length}</p>)}<h2 className="font-bold mt-4">Платные подписки (демо)</h2>{finance.subscriptionPayments.map(p=><p key={p.id}>{p.planName} · {formatPrice(p.amount)} · {new Date(p.createdAt).toLocaleDateString('ru-RU')}</p>)}</section></>}
+ {['raw','products'].includes(tab)&&<section className="rounded-2xl border bg-white overflow-hidden"><div className="p-4 border-b"><h2 className="font-bold text-lg">{tab==='raw'?'Каталог сырья':'Каталог продукции'}</h2><p className="text-sm text-[#65756F]">Удаление без указания причины. Действие записывается в историю.</p></div><div className="overflow-x-auto"><table className="w-full text-sm text-left"><thead className="bg-[#F3F6EC]"><tr>{['Объявление','Цена','Статус','Действия'].map(v=><th key={v} className="p-3">{v}</th>)}</tr></thead><tbody>{data(listingTable).filter(r=>matches(r)&&(statusFilter==='all'||(r.moderation_status??'approved')===statusFilter)).map(r=><tr key={r.id} className="border-t align-middle"><td className="p-3"><div className="flex gap-3 items-center">{r.image_url&&<img src={r.image_url} alt="" className="h-12 w-12 rounded-lg object-cover"/>}<div><strong>{r.title}</strong><p className="text-xs text-[#65756F]">{r.location} · {r.type??r.category}</p></div></div></td><td className="p-3 whitespace-nowrap">{formatPrice(Number(r.price_per_ton??r.price??0))}</td><td className="p-3"><span className="rounded-full bg-[#F3F6EC] px-2 py-1 whitespace-nowrap">{statusNames[r.moderation_status??'approved']??r.moderation_status}</span></td><td className="p-3"><div className="flex flex-wrap gap-1">{[['approved','Одобрить'],['rejected','Отклонить'],['hidden','Скрыть']].filter(([st])=>st!==(r.moderation_status??'approved')).map(([st,l])=><button disabled={busy||loadingData} key={st} className={btn} onClick={()=>moderate(listingTable,r.id,st)}>{l}</button>)}<button disabled={busy||loadingData} className="flex items-center gap-1 text-red-700 bg-red-50 rounded-lg px-3 py-2 hover:bg-red-100" onClick={()=>setDeleteTarget({table:listingTable,row:r})}><Trash2 size={15}/>Удалить</button></div></td></tr>)}</tbody></table></div>{!data(listingTable).some(r=>matches(r)&&(statusFilter==='all'||(r.moderation_status??'approved')===statusFilter))&&<p className="p-8 text-center text-[#65756F]">Объявления не найдены</p>}</section>}
+ {tab==='users'&&data('profiles').filter(matches).map(r=><div key={r.id} className="bg-white border p-3 rounded-xl flex flex-wrap items-center gap-3"><strong>{r.name}</strong><span>{r.email}</span><select className={btn} disabled={busy||loadingData||r.id===user.id} value={r.role==='logistics'?'':r.role} onChange={e=>change('profiles',r.id,{role:e.target.value as UserRole})}>{r.role==='logistics'&&<option value="" disabled>Требуется миграция</option>}{Object.entries(ROLE_LABELS).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select><button disabled={busy||loadingData||r.id===user.id} className={btn} onClick={()=>change('profiles',r.id,{blocked:!r.blocked})}>{r.blocked?'Разблокировать':'Заблокировать'}</button></div>)}
+ {tab==='history'&&data('moderation_history').map(r=><p key={r.id} className="bg-white p-3 rounded-xl">{new Date(r.created_at).toLocaleString('ru-RU')} · {r.target_table==='raw_materials'?'Сырьё':'Продукция'} · {r.target_id} · {statusNames[r.status]??r.status} {r.reason?`· ${r.reason}`:''}</p>)}
+ {tab==='categories'&&<section className="space-y-2"><select className={btn} value={categoryKind} onChange={e=>setCategoryKind(e.target.value)}><option value="raw">Сырьё</option><option value="product">Продукция</option></select><input className="border p-2 rounded-lg" value={category} placeholder="Код существующей категории" onChange={e=>setCategory(e.target.value)}/><button className={btn} onClick={async()=>{const {error:e}=await supabase.from('platform_categories').upsert({id:categoryKind+':'+category,kind:categoryKind,code:category,label:category,active:true});if(e)setError(e.message);else{setCategory('');load();}}}>Добавить в справочник</button>{data('platform_categories').map(r=><p key={r.id}>{r.label} · {r.kind} <button className={btn} onClick={()=>change('platform_categories',r.id,{active:!r.active})}>{r.active?'Отключить':'Включить'}</button></p>)}</section>}
+ {tab==='feedback'&&data('platform_feedback').filter(matches).map(r=><div key={r.id} className="bg-white p-3 rounded-xl">{r.kind} · {r.rating??''} · {r.body} · {r.created_at}</div>)}
+ </div></div>{deleteTarget&&<div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4" role="presentation"><section role="dialog" aria-modal="true" aria-labelledby="delete-title" className="bg-white rounded-2xl p-6 max-w-md w-full shadow-xl"><h2 id="delete-title" className="text-xl font-bold">Удалить объявление?</h2><p className="my-4">«{deleteTarget.row.title}» будет удалено из каталога. Отменить удаление нельзя.</p><div className="flex justify-end gap-2"><button disabled={busy} className={btn} onClick={()=>setDeleteTarget(null)}>Отмена</button><button disabled={busy} className="bg-red-700 text-white rounded-lg px-4 py-2" onClick={remove}>{busy?'Удаляем…':'Удалить'}</button></div>{error&&<p role="alert" className="text-red-700 mt-3">{error}</p>}</section></div>}</main>;
 };

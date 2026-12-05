@@ -27,7 +27,7 @@ import type {
 } from '../types';
 
 export const RecyclingPage = () => {
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
 
   const [points, setPoints] = useState<RecyclingPoint[]>([]);
   const [myRequests, setMyRequests] = useState<RecyclingRequest[]>([]);
@@ -85,6 +85,7 @@ export const RecyclingPage = () => {
       setSubmitError('Войдите, чтобы оставить заявку');
       return;
     }
+    if (profile?.role === 'admin') { setSubmitError('Администратор не оформляет заявки'); return; }
     if (!form.pointId) {
       setSubmitError('Выберите пункт приёма');
       return;
@@ -283,7 +284,7 @@ export const RecyclingPage = () => {
               </Link>
             </div>
           </Card>
-        ) : (
+        ) : profile?.role === 'admin' ? <Card hover={false}>Администратор просматривает сеть без оформления заявок.</Card> : (
           <Card hover={false}>
             {success && (
               <div className="bg-sage-light text-sage-dark text-sm rounded-btn px-4 py-3 mb-5 flex items-center gap-2">

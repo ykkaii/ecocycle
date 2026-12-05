@@ -1,5 +1,6 @@
 import type { UserSubscription } from '../types';
 import { PREMIUM_PLANS } from '../data/premiumPlans';
+import { recordDemoSubscriptionPayment } from './adminFinance';
 
 const KEY = 'ecocycle_subscriptions';
 
@@ -48,6 +49,20 @@ export function setSubscription(
   const all = readAll();
   all[userId] = sub;
   writeAll(all);
+
+  // В демонстрационной версии фиксируем выбранный платный тариф как тестовую операцию.
+  const amount = period === 'yearly' ? plan?.priceYearly ?? 0 : plan?.priceMonthly ?? 0;
+  if (amount > 0) {
+    recordDemoSubscriptionPayment({
+      id: `subpay_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+      userId,
+      planId,
+      planName: plan?.name ?? planId,
+      period,
+      amount,
+      createdAt: now.toISOString(),
+    });
+  }
   window.dispatchEvent(new CustomEvent('ecocycle-subscription', { detail: { userId, sub } }));
   return sub;
 }

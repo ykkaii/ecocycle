@@ -7,7 +7,7 @@ import type { UserRole } from '../types';
  * manufacturer  — покупает сырьё, продаёт продукцию
  * buyer         — покупает сырьё и продукцию
  * recycler      — ведёт пункты и заявки на переработку
- * admin         — полный доступ
+ * admin         — аналитика, модерация и пользователи
  *
  * Логистика не отдельная роль: доставку ведёт продавец в рамках сделки.
  */
@@ -18,8 +18,6 @@ export const ROLE_LABELS: Record<UserRole, string> = {
   buyer: 'Покупатель',
   recycler: 'Оператор переработки',
   admin: 'Администратор',
-  // legacy — если в БД осталось
-  logistics: 'Логистика (устарело)',
 };
 
 export const ROLE_DESCRIPTIONS: Record<UserRole, string> = {
@@ -30,8 +28,7 @@ export const ROLE_DESCRIPTIONS: Record<UserRole, string> = {
   buyer: 'Покупает сырьё и готовую продукцию, отслеживает свои доставки.',
   recycler:
     'Работает с пунктами приёма и заявками на переработку. Покупки и продажа — не основная роль.',
-  admin: 'Модерация, все разделы платформы.',
-  logistics: 'Используйте роль производителя или поставщика для отгрузки заказов.',
+  admin: 'Модерация, пользователи, справочники и аналитика.',
 };
 
 /** Роли, доступные при регистрации */
@@ -43,50 +40,42 @@ export const REGISTER_ROLES: UserRole[] = [
 ];
 
 export function canSellRaw(role?: UserRole | null): boolean {
-  return role === 'supplier' || role === 'manufacturer' || role === 'admin';
+  return role === 'supplier';
 }
 
 export function canSellProducts(role?: UserRole | null): boolean {
-  return role === 'manufacturer' || role === 'admin';
+  return role === 'manufacturer';
 }
 
 /** Покупать товары/сырьё */
 export function canBuy(role?: UserRole | null): boolean {
   return (
     role === 'buyer' ||
-    role === 'manufacturer' ||
-    role === 'supplier' ||
-    role === 'admin'
+    role === 'manufacturer'
   );
 }
 
 /** Оператор переработки */
 export function canManageRecycling(role?: UserRole | null): boolean {
-  return role === 'recycler' || role === 'admin';
+  return role === 'recycler';
 }
 
 /** Оставлять заявку на переработку */
 export function canRequestRecycling(role?: UserRole | null): boolean {
-  return !!role; // любой авторизованный
+  return !!role && role !== 'admin'; // любой авторизованный
 }
 
 /** Кабинет продавца: сборка и отгрузка */
 export function canFulfillOrders(role?: UserRole | null): boolean {
-  return role === 'supplier' || role === 'manufacturer' || role === 'admin';
+  return role === 'supplier' || role === 'manufacturer';
 }
 
 /** Видеть заказы/доставку в кабинете */
 export function canSeeOrders(role?: UserRole | null): boolean {
-  return (
-    role === 'buyer' ||
-    role === 'manufacturer' ||
-    role === 'supplier' ||
-    role === 'admin'
-  );
+  return role === 'buyer' || role === 'manufacturer' || role === 'supplier';
 }
 
 export function normalizeRole(role?: string | null): UserRole {
-  if (role === 'logistics') return 'supplier'; // миграция устаревшей роли
   if (
     role === 'supplier' ||
     role === 'manufacturer' ||

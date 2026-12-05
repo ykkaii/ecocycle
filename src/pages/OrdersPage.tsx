@@ -40,21 +40,12 @@ export const OrdersPage = () => {
 
   const reload = () => {
     if (!user) return;
-    // Покупатель видит свои; продавец — ещё и ожидания сборки
-    const mine = getMyOrders(user.id);
-    const all = getOrders();
-    // Свои покупки + заказы, где мы «продавец» по ожиданию (демо-кабинет)
-    const awaitingList = getOrdersAwaitingSeller();
-    const combined = [...mine];
-    for (const o of all) {
-      if (!combined.find((x) => x.id === o.id) && awaitingList.find((a) => a.id === o.id)) {
-        combined.push(o);
-      }
-    }
-    // Для вкладки «все» в кабинете — мои покупки
-    setOrders(mine.length ? mine : combined);
+    const mine=getMyOrders(user.id);
+    const sold=canFulfillOrders(profile?.role)?getOrders().filter(o=>o.sellerId===user.id):[];
+    setOrders([...mine,...sold.filter(o=>!mine.some(m=>m.id===o.id))]);
+    const awaitingList=getOrdersAwaitingSeller().filter(o=>o.sellerId===user.id);
     setAwaiting(awaitingList);
-    setNotifs(getSellerNotifications());
+    setNotifs(getSellerNotifications().filter(n=>sold.some(o=>o.id===n.orderId)));
   };
 
   useEffect(() => {
@@ -73,7 +64,7 @@ export const OrdersPage = () => {
       window.removeEventListener('ecocycle-order-update', onNotify);
       window.removeEventListener('storage', onNotify);
     };
-  }, [user, authLoading, navigate]);
+  }, [user, profile?.role, authLoading, navigate]);
 
   const unread = notifs.filter((n) => !n.read).length;
 

@@ -97,12 +97,6 @@ const ROLE_FIELD_HINTS: Record<string, { about: string; region: string; specialt
     specialties: 'Направления',
     capacity: '—',
   },
-  logistics: {
-    about: 'О службе доставки',
-    region: 'Зоны обслуживания',
-    specialties: 'Типы грузов',
-    capacity: 'Парк / объёмы',
-  },
 };
 
 export const ProfilePage = () => {

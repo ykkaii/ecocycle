@@ -3,7 +3,6 @@ export type UserRole =
   | 'manufacturer'
   | 'buyer'
   | 'recycler'
-  | 'logistics'
   | 'admin';
 
 export interface Profile {
@@ -142,6 +141,7 @@ export type OrderStatus =
   | 'delivered';
 
 export interface Order {
+  sellerId?: string;
   id: string;
   itemId: string;
   itemTitle: string;

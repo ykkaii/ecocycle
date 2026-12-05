@@ -12,7 +12,6 @@ ALTER TABLE public.profiles
       'manufacturer',
       'buyer',
       'recycler',
-      'logistics',
       'admin'
     )
   );

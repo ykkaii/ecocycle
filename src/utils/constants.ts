@@ -71,7 +71,6 @@ export const USER_ROLES = {
   manufacturer: 'Производитель',
   buyer: 'Покупатель',
   recycler: 'Оператор переработки',
-  logistics: 'Логистика',
   admin: 'Администратор',
 } as const;
 
@@ -80,6 +79,5 @@ export const USER_ROLE_HINTS: Record<keyof typeof USER_ROLES, string> = {
   manufacturer: 'Покупает сырьё, продаёт продукцию, отгружает заказы',
   buyer: 'Покупает сырьё и продукцию, отслеживает доставку',
   recycler: 'Пункты приёма и заявки на переработку',
-  logistics: 'Устаревшая роль',
   admin: 'Полный доступ к платформе',
 };

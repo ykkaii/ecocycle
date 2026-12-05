@@ -16,6 +16,7 @@ interface Profile {
   role: UserRole;
   company: string | null;
   email?: string | null;
+  blocked?: boolean;
 }
 
 interface AuthContextValue {
@@ -46,6 +47,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       return;
     }
 
+    if (data?.blocked) { await supabase.auth.signOut(); setUser(null); setProfile(null); return; }
     setProfile((data as Profile) ?? null);
   }, []);
 
@@ -63,7 +65,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     supabase.auth.getSession().then(({ data: { session } }) => {
       setUser(session?.user ?? null);
       if (session?.user) {
-        loadProfile(session.user.id);
+        void loadProfile(session.user.id).finally(() => setLoading(false));
       } else {
         setLoading(false);
       }
@@ -71,10 +73,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
     // Слушаем изменения авторизации
     const { data: listener } = supabase.auth.onAuthStateChange(
-      async (_event, session) => {
+      (_event, session) => {
         setUser(session?.user ?? null);
         if (session?.user) {
-          await loadProfile(session.user.id);
+          setTimeout(() => { void loadProfile(session.user.id).finally(() => setLoading(false)); }, 0);
+          return;
         } else {
           setProfile(null);
         }

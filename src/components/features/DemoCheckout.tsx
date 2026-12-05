@@ -71,6 +71,7 @@ export const DemoCheckout = ({
       itemTitle: title,
       itemKind,
       sellerName,
+      sellerId,
       quantity: qty,
       unitLabel,
       unitPrice,

@@ -251,6 +251,6 @@ export const updateRecyclingRequestStatus = async (
   const { error } = await supabase
     .from('recycling_requests')
     .update({ status, admin_comment: adminComment ?? null })
-    .eq('id', id);
+    .eq('id', id).select('id').single();
   if (error) throw error;
 };

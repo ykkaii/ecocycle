@@ -11,7 +11,9 @@ import { getReviewsForItem } from '../data/reviews';
 import { formatPricePer, formatVolume, formatMonths, formatPrice } from '../utils/format';
 import type { RawMaterial, Product, Review } from '../types';
 import { useAuth } from '../context/AuthContext';
-import { canBuy } from '../lib/roles';
+
+import { supabase } from '../lib/supabase';
+import { getMyOrders } from '../lib/orders';
 
 const contactSeller = (email: string | null | undefined, subject: string) => {
   if (!email) {
@@ -26,6 +28,8 @@ const contactSeller = (email: string | null | undefined, subject: string) => {
   );
   window.location.href = `mailto:${email}?subject=${mailSubject}&body=${mailBody}`;
 };
+
+const FeedbackForm = ({itemId}:{itemId:string})=>{const {user,profile}=useAuth();const [body,setBody]=useState('');const [rating,setRating]=useState('5');const [kind,setKind]=useState('complaint');const [message,setMessage]=useState('');const [reviews,setReviews]=useState<any[]>([]);const load=async()=>{const {data}=await supabase.from('platform_feedback').select('id,rating,body,created_at').eq('item_id',itemId).eq('kind','review');setReviews(data??[]);};useEffect(()=>{void load();},[itemId]);const canReview=!!user&&profile?.role==='buyer'&&getMyOrders(user.id).some(o=>o.itemId===itemId&&o.status==='delivered');return <section className="mt-5 space-y-3">{reviews.map(r=><p key={r.id} className="border rounded-lg p-3">{r.rating}/5 · {r.body}</p>)}{user&&profile?.role!=='admin'&&<form className="space-y-2" onSubmit={async e=>{e.preventDefault();const {error}=await supabase.from('platform_feedback').insert({item_id:itemId,kind,rating:kind==='review'?Number(rating):null,body});setMessage(error?error.message:'Отправлено');if(!error){setBody('');void load();}}}><select className="border rounded p-2" value={kind} onChange={e=>setKind(e.target.value)}><option value="complaint">Жалоба</option>{canReview&&<option value="review">Отзыв</option>}</select>{kind==='review'&&<select value={rating} onChange={e=>setRating(e.target.value)}>{[1,2,3,4,5].map(n=><option key={n}>{n}</option>)}</select>}<textarea required className="block border rounded p-2 w-full" value={body} onChange={e=>setBody(e.target.value)} placeholder="Ваш текст"/><Button type="submit">Отправить</Button><p>{message}</p></form>}</section>;};
 
 const ReviewsBlock = ({ itemId }: { itemId: string }) => {
   const reviews: Review[] = getReviewsForItem(itemId);
@@ -192,7 +196,7 @@ export const ProductPage = () => {
                 <span className="text-text font-medium">{rawItem.sellerName}</span>
               </p>
               <div className="space-y-2">
-                {canBuy(profile?.role) ? (
+                {(profile?.role === 'manufacturer') ? (
                   <Button fullWidth size="lg" onClick={() => setCheckoutOpen(true)}>
                     <ShoppingCart className="w-4 h-4" />
                     Купить
@@ -219,7 +223,7 @@ export const ProductPage = () => {
           </div>
         </div>
 
-        <ReviewsBlock itemId={rawItem.id} />
+        <ReviewsBlock itemId={rawItem.id} /><FeedbackForm itemId={rawItem.id}/>
 
         {checkoutOpen && (
           <DemoCheckout
@@ -305,7 +309,7 @@ export const ProductPage = () => {
               </span>
             </p>
             <div className="space-y-2">
-              {canBuy(profile?.role) ? (
+              {(profile?.role === 'buyer') ? (
                 <Button fullWidth size="lg" onClick={() => setCheckoutOpen(true)}>
                   <ShoppingCart className="w-4 h-4" />
                   Купить
@@ -334,7 +338,7 @@ export const ProductPage = () => {
         </div>
       </div>
 
-      <ReviewsBlock itemId={productItem.id} />
+      <ReviewsBlock itemId={productItem.id} /><FeedbackForm itemId={productItem.id}/>
 
       {checkoutOpen && (
         <DemoCheckout

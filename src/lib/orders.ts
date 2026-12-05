@@ -99,6 +99,7 @@ export function createOrder(input: {
   itemTitle: string;
   itemKind: 'raw' | 'product';
   sellerName: string;
+  sellerId?: string;
   quantity: number;
   unitLabel: string;
   unitPrice: number;
@@ -119,6 +120,7 @@ export function createOrder(input: {
     itemTitle: input.itemTitle,
     itemKind: input.itemKind,
     sellerName: input.sellerName,
+    sellerId: input.sellerId,
     quantity: input.quantity,
     unitLabel: input.unitLabel,
     unitPrice: input.unitPrice,
@@ -151,6 +153,7 @@ export function updateOrderStatus(id: string, status: OrderStatus): Order | null
   if (idx < 0) return null;
   all[idx] = { ...all[idx], status, updatedAt: new Date().toISOString() };
   writeOrders(all);
+  window.dispatchEvent(new CustomEvent('ecocycle-order-update', { detail: { orderId: id, status } }));
   return all[idx];
 }
 

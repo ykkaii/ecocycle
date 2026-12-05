@@ -7,19 +7,17 @@ import {
   useTransform,
 } from 'framer-motion';
 import {
-  ArrowRight,
+  Wheat,
   Box,
-  Building2,
   Factory,
   Leaf,
   MapPin,
-  Package,
-  Recycle,
   Sprout,
 } from 'lucide-react';
 import { fetchRawMaterials, fetchProducts } from '../lib/api';
 import { formatPrice, formatPricePer, formatVolume } from '../utils/format';
 import type { RawMaterial, Product } from '../types';
+
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -53,29 +51,7 @@ function Reveal({
   );
 }
 
-const tones = ['bg-[#E9E4CC]', 'bg-[#E7D9D0]', 'bg-[#DCE4D2]', 'bg-[#EEE5C7]'];
-const productTones = [
-  'bg-[#E4ECD5]',
-  'bg-[#E9E2CE]',
-  'bg-[#DCE7D5]',
-  'bg-[#E7E5D7]',
-];
-
-function materialIcon(type?: string) {
-  const t = (type || '').toLowerCase();
-  if (t.includes('straw') || t.includes('рисов') || t.includes('rice')) return Sprout;
-  if (t.includes('beet') || t.includes('жом') || t.includes('pulp')) return Leaf;
-  if (t.includes('manure') || t.includes('коров') || t.includes('навоз')) return Recycle;
-  return Sprout;
-}
-
-function productIcon(cat?: string) {
-  const c = (cat || '').toLowerCase();
-  if (c.includes('pack') || c.includes('упак')) return Package;
-  if (c.includes('build') || c.includes('строит')) return Building2;
-  if (c.includes('agri') || c.includes('агро')) return Sprout;
-  return Box;
-}
+const placeholderTones = ['bg-[#E4ECD5]', 'bg-[#E9E2CE]', 'bg-[#DCE7D5]', 'bg-[#E7E5D7]'];
 
 export const HomePage = () => {
   const reduce = useReducedMotion();
@@ -152,7 +128,7 @@ export const HomePage = () => {
                   whileTap={reduce ? undefined : { scale: 0.98 }}
                   className="inline-flex h-14 items-center justify-center gap-2 rounded-full bg-[#173F35] px-7 text-sm font-semibold text-white transition-colors hover:bg-[#225548]"
                 >
-                  Смотреть сырьё <ArrowRight size={18} />
+                  Смотреть сырьё <Wheat size={17} strokeWidth={1.4} />
                 </motion.span>
               </Link>
               <Link to="/add">
@@ -190,7 +166,7 @@ export const HomePage = () => {
                 to="/catalog/raw"
                 className="flex items-center gap-2 text-sm font-bold text-[#173F35]"
               >
-                Все материалы <ArrowRight size={17} />
+                Все материалы <Wheat size={17} strokeWidth={1.4} />
               </Link>
             </div>
           </Reveal>
@@ -221,28 +197,34 @@ export const HomePage = () => {
               whileInView="visible"
               viewport={{ once: true, margin: '-70px' }}
               variants={{ visible: { transition: { staggerChildren: 0.1 } } }}
-              className="grid gap-5 md:grid-cols-3"
+              className="grid auto-rows-fr gap-5 md:grid-cols-3"
             >
-              {raw.map((item, i) => {
-                const Icon = materialIcon(item.type);
-                return (
+              {raw.map((item, i) => (
                   <motion.div
+                    className="h-full"
                     key={item.id}
                     variants={reveal}
                     transition={{ duration: 0.55, ease }}
                   >
                     <Link
                       to={`/product/${item.id}`}
-                      className="group block rounded-[30px] border border-[#DDE5D8] bg-white p-5 text-left shadow-[0_15px_45px_rgba(23,63,53,.06)] transition-transform duration-300 hover:-translate-y-1"
+                      className="group flex h-full flex-col rounded-[30px] border border-[#DDE5D8] bg-white p-5 text-left shadow-[0_15px_45px_rgba(23,63,53,.06)] transition-transform duration-300 hover:-translate-y-1"
                     >
-                      <div
-                        className={`grid h-44 place-items-center rounded-[22px] ${tones[i % tones.length]} text-[#173F35]`}
-                      >
-                        <span className="grid size-16 place-items-center rounded-full border border-white/60 bg-white/40">
-                          <Icon className="size-8" strokeWidth={1.6} />
-                        </span>
+                      <div className={`relative grid h-44 shrink-0 place-items-center overflow-hidden rounded-[22px] ${placeholderTones[i % placeholderTones.length]}`}>
+                        <img src="/logo-transparent.png" alt="" className="h-12 w-12 opacity-80" />
+                        {item.imageUrl && (
+                          <img
+                            src={item.imageUrl}
+                            alt={item.title}
+                            loading="lazy"
+                            className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                            onError={(event) => {
+                              event.currentTarget.style.display = 'none';
+                            }}
+                          />
+                        )}
                       </div>
-                      <div className="flex items-start justify-between gap-3 p-2 pb-1 pt-6">
+                      <div className="flex flex-1 items-start justify-between gap-3 p-2 pb-1 pt-6">
                         <div>
                           <p className="text-xl font-bold tracking-[-0.03em] text-[#173F35] line-clamp-2">
                             {item.title}
@@ -255,13 +237,12 @@ export const HomePage = () => {
                           {formatVolume(item.volume, 'т')}
                         </span>
                       </div>
-                      <p className="mt-2 px-2 text-sm font-semibold text-[#173F35]">
+                      <p className="mt-auto pt-3 px-2 text-sm font-semibold text-[#173F35]">
                         {formatPricePer(item.pricePerTon, 'т')}
                       </p>
                     </Link>
                   </motion.div>
-                );
-              })}
+                ))}
             </motion.div>
           )}
         </div>
@@ -283,7 +264,7 @@ export const HomePage = () => {
             </p>
             <Link to="/recycling" className="mt-8 inline-block">
               <span className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#173F35] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#225548]">
-                Открыть сеть <ArrowRight size={17} />
+                Открыть сеть <Wheat size={17} strokeWidth={1.4} />
               </span>
             </Link>
           </Reveal>
@@ -360,7 +341,7 @@ export const HomePage = () => {
                 to="/catalog/products"
                 className="flex items-center gap-2 text-sm font-bold text-[#173F35]"
               >
-                Весь каталог <ArrowRight size={17} />
+                Весь каталог <Wheat size={17} strokeWidth={1.4} />
               </Link>
             </div>
           </Reveal>
@@ -391,38 +372,44 @@ export const HomePage = () => {
               whileInView="visible"
               viewport={{ once: true, margin: '-70px' }}
               variants={{ visible: { transition: { staggerChildren: 0.08 } } }}
-              className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4"
+              className="grid auto-rows-fr gap-5 sm:grid-cols-2 lg:grid-cols-4"
             >
-              {products.map((item, i) => {
-                const Icon = productIcon(item.category);
-                return (
+              {products.map((item, i) => (
                   <motion.div
+                    className="h-full"
                     key={item.id}
                     variants={reveal}
                     transition={{ duration: 0.55, ease }}
                   >
                     <Link
                       to={`/product/${item.id}`}
-                      className="group block rounded-[28px] border border-[#DDE5D8] bg-white p-4 shadow-[0_15px_45px_rgba(23,63,53,.06)] transition-transform duration-300 hover:-translate-y-1"
+                      className="group flex h-full flex-col rounded-[28px] border border-[#DDE5D8] bg-white p-4 shadow-[0_15px_45px_rgba(23,63,53,.06)] transition-transform duration-300 hover:-translate-y-1"
                     >
-                      <div
-                        className={`relative grid h-36 place-items-center rounded-[20px] ${productTones[i % productTones.length]}`}
-                      >
-                        <span className="absolute left-3 top-3 rounded-full bg-white/80 px-2.5 py-1 text-[10px] font-bold text-[#173F35]">
+                      <div className={`relative grid h-44 shrink-0 place-items-center overflow-hidden rounded-[20px] ${placeholderTones[i % placeholderTones.length]}`}>
+                        <img src="/logo-transparent.png" alt="" className="h-12 w-12 opacity-80" />
+                        {item.imageUrl && (
+                          <img
+                            src={item.imageUrl}
+                            alt={item.title}
+                            loading="lazy"
+                            className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                            onError={(event) => {
+                              event.currentTarget.style.display = 'none';
+                            }}
+                          />
+                        )}
+                        <span className="absolute left-3 top-3 rounded-full bg-white/85 px-2.5 py-1 text-[10px] font-bold text-[#173F35]">
                           {item.category}
                         </span>
-                        <span className="grid size-14 place-items-center rounded-full border border-white/60 bg-white/40 text-[#173F35]">
-                          <Icon className="size-6" strokeWidth={1.6} />
-                        </span>
                       </div>
-                      <div className="p-2 pt-4">
-                        <p className="text-xs text-[#697873]">
+                      <div className="flex flex-1 flex-col p-2 pt-4">
+                        <p className="min-h-5 text-xs text-[#697873]">
                           {item.location || '—'}
                         </p>
-                        <p className="mt-1 text-base font-bold tracking-[-0.02em] text-[#173F35] line-clamp-2">
+                        <p className="mt-1 min-h-12 text-base font-bold tracking-[-0.02em] text-[#173F35] line-clamp-2">
                           {item.title}
                         </p>
-                        <p className="mt-3 text-sm font-semibold text-[#173F35]">
+                        <p className="mt-auto pt-3 text-sm font-semibold text-[#173F35]">
                           {item.unit
                             ? formatPricePer(item.price, item.unit)
                             : formatPrice(item.price)}
@@ -430,27 +417,26 @@ export const HomePage = () => {
                       </div>
                     </Link>
                   </motion.div>
-                );
-              })}
+                ))}
             </motion.div>
           )}
         </div>
       </section>
 
       {/* CTA */}
-      <section className="bg-[#173F35] px-5 py-16 lg:px-10">
+      <section className="bg-[#EAF3D7] px-5 py-16 lg:px-10">
         <div className="mx-auto flex max-w-[1360px] flex-col items-start justify-between gap-6 md:flex-row md:items-center">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#A9C66A]">
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#788B4A]">
               Запустить цикл
             </p>
-            <h2 className="mt-3 text-3xl font-bold tracking-[-0.04em] text-white md:text-4xl">
+            <h2 className="mt-3 text-3xl font-bold tracking-[-0.04em] text-[#173F35] md:text-4xl">
               Пусть побочные продукты работают
             </h2>
           </div>
           <Link to="/add">
             <span className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-white px-6 text-sm font-semibold text-[#173F35] transition-colors hover:bg-[#EAF3D7]">
-              Бесплатное объявление <ArrowRight size={17} />
+              Бесплатное объявление <Wheat size={17} strokeWidth={1.4} />
             </span>
           </Link>
         </div>

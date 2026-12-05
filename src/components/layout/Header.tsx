@@ -38,6 +38,7 @@ export const Header = () => {
   const navLinks = [
     ...publicLinks,
     ...authLinks,
+    ...(profile?.role === 'recycler' ? [{ to: '/recycler', label: 'Управление переработкой' }] : []),
     ...(profile?.role === 'admin' ? [{ to: '/admin', label: 'Админка' }] : []),
   ];
 
@@ -60,10 +61,10 @@ export const Header = () => {
     >
       <div className="mx-auto flex h-[72px] max-w-[1440px] items-center justify-between px-5 lg:px-10">
         <Link to="/" className="flex items-center gap-2.5 text-[#173F35]" onClick={closeMenu}>
-          <span className="grid size-9 place-items-center rounded-full bg-[#173F35] text-[#EAF3D7]">
-            <LogoMark className="w-[18px] h-[18px]" strokeWidth={2.4} />
+          <span className="grid size-11 shrink-0 place-items-center">
+            <LogoMark className="w-11 h-11 object-contain" />
           </span>
-          <span className="text-[19px] font-extrabold tracking-[-0.04em]">ЭкоЦикл</span>
+          <span className="text-[22px] font-extrabold tracking-[-0.035em]">ЭкоЦикл</span>
         </Link>
 
         <nav className="hidden items-center gap-7 lg:flex">
