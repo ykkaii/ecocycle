@@ -21,11 +21,14 @@ export const RegisterPage = () => {
   });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [notice, setNotice] = useState('');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    setNotice('');
     setLoading(true);
+    try {
 
     // Роли, допустимые constraint profiles_role_check (см. supabase/migrations)
     const allowedRoles = new Set([
@@ -38,9 +41,10 @@ export const RegisterPage = () => {
 
     // 1. Создаём пользователя; роль в metadata — для триггеров на auth.users
     const { data, error: signUpError } = await supabase.auth.signUp({
-      email: form.email,
+      email: form.email.trim(),
       password: form.password,
       options: {
+        emailRedirectTo: window.location.origin + "/login",
         data: {
           name: form.name,
           role,
@@ -50,7 +54,7 @@ export const RegisterPage = () => {
     });
 
     if (signUpError) {
-      setError(signUpError.message);
+      setError(/no api key|invalid api key/i.test(signUpError.message) ? 'Supabase не принял API-ключ. Проверьте публичный ключ и URL проекта в .env.' : signUpError.message);
       setLoading(false);
       return;
     }
@@ -61,6 +65,11 @@ export const RegisterPage = () => {
       return;
     }
 
+    if (!data.session) {
+      setNotice('Проверьте почту и подтвердите регистрацию, затем войдите в аккаунт.');
+      return;
+    }
+
     // 2. Профиль: upsert — если триггер уже создал строку
     const { error: profileError } = await supabase.from('profiles').upsert(
       {
@@ -68,7 +77,7 @@ export const RegisterPage = () => {
         name: form.name,
         role,
         company: form.company || null,
-        email: form.email,
+        email: form.email.trim(),
       },
       { onConflict: 'id' }
     );
@@ -88,6 +97,11 @@ export const RegisterPage = () => {
 
     // 4. Редирект
     navigate('/');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Не удалось подключиться к Supabase.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const selectClasses =
@@ -109,6 +123,7 @@ export const RegisterPage = () => {
           </div>
         )}
 
+        {notice && <div role="status" className="bg-green-50 text-green-800 rounded-btn px-4 py-3 mb-5">{notice} <Link to="/login" className="underline">Войти</Link></div>}
         <form onSubmit={handleSubmit} className="space-y-4">
           <Input
             label="Имя"

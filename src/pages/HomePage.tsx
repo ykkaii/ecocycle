@@ -398,9 +398,6 @@ export const HomePage = () => {
                             }}
                           />
                         )}
-                        <span className="absolute left-3 top-3 rounded-full bg-white/85 px-2.5 py-1 text-[10px] font-bold text-[#173F35]">
-                          {item.category}
-                        </span>
                       </div>
                       <div className="flex flex-1 flex-col p-2 pt-4">
                         <p className="min-h-5 text-xs text-[#697873]">
