@@ -1035,3 +1035,310 @@ footer img[src*="chrome-ring"] {
     opacity: .95;
   }
 }
+
+
+/* V10 — responsive layout pass for phones and small tablets */
+html, body, #root {
+  width: 100%;
+  min-height: 100%;
+  overflow-x: clip;
+}
+img, video, canvas, svg {
+  max-width: 100%;
+}
+button, a, input, select, textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+input, select, textarea {
+  font-size: 16px;
+}
+
+@media (max-width: 767px) {
+  /* Header: compact glass pill with enough room for the logo and menu toggle. */
+  header.sticky,
+  header.absolute {
+    padding: max(8px, env(safe-area-inset-top)) 10px 0 !important;
+  }
+  .ecocycle-nav {
+    height: 58px !important;
+    min-height: 58px !important;
+    border-radius: 19px !important;
+    padding-left: 12px !important;
+    padding-right: 8px !important;
+    gap: 8px !important;
+    box-shadow: 0 8px 26px rgba(37,45,28,.08) !important;
+  }
+  .ecocycle-nav > a:first-child {
+    min-width: 0;
+    gap: 7px !important;
+  }
+  .ecocycle-nav > a:first-child span:first-child {
+    width: 36px !important;
+    height: 36px !important;
+  }
+  .ecocycle-nav > a:first-child img {
+    width: 36px !important;
+    height: 36px !important;
+  }
+  .ecocycle-nav > a:first-child span:last-child {
+    font-size: 18px !important;
+    white-space: nowrap;
+  }
+  .ecocycle-nav > button {
+    width: 42px !important;
+    height: 42px !important;
+    flex: 0 0 42px;
+    border-radius: 14px;
+    background: rgba(235,241,222,.48);
+  }
+  .ecocycle-mobile-menu {
+    max-height: calc(100dvh - 82px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 12px !important;
+    border-radius: 20px !important;
+  }
+  .ecocycle-mobile-menu nav {
+    gap: 3px !important;
+  }
+  .ecocycle-mobile-menu a,
+  .ecocycle-mobile-menu button {
+    min-height: 46px;
+    display: flex;
+    align-items: center;
+    font-size: 15px;
+  }
+
+  /* Homepage: wordmark, buttons and landscape scale down without horizontal overflow. */
+  .ecocycle-home .ecocycle-cover > div > div:first-child {
+    padding: 94px 18px 24px !important;
+  }
+  .ecocycle-wordmark {
+    font-size: clamp(3.35rem, 15.2vw, 6.4rem) !important;
+    line-height: .82 !important;
+    letter-spacing: -.09em !important;
+    overflow-wrap: normal;
+    white-space: nowrap;
+  }
+  .ecocycle-home .ecocycle-cover p {
+    max-width: 34rem;
+    margin-top: 16px !important;
+    padding-left: 2px !important;
+    font-size: clamp(.95rem, 4vw, 1.22rem) !important;
+    line-height: 1.16 !important;
+    letter-spacing: -.035em !important;
+  }
+  .ecocycle-home .ecocycle-cover > div > div:first-child > div > div:last-child {
+    display: grid !important;
+    grid-template-columns: 1fr;
+    gap: 10px !important;
+    margin-top: 20px !important;
+    padding-left: 0 !important;
+  }
+  .ecocycle-hero-cta {
+    width: 100%;
+    min-height: 54px !important;
+    justify-content: center;
+    padding: 12px 18px !important;
+    font-size: 15px !important;
+    box-shadow: 0 8px 22px rgba(20,35,16,.10), inset 0 1px 0 #fff !important;
+  }
+  .ecocycle-hero-art {
+    height: clamp(300px, 82vw, 470px) !important;
+  }
+  .ecocycle-hero-art > img:first-child {
+    object-position: 54% center !important;
+  }
+  .ecocycle-ring-wrap {
+    width: min(74vw, 350px) !important;
+    right: -27vw !important;
+    top: 54% !important;
+  }
+  .ecocycle-home > section:nth-of-type(n+2) {
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+  }
+  .ecocycle-home > section:nth-of-type(n+2) h2 {
+    font-size: clamp(1.7rem, 8vw, 2.45rem) !important;
+    line-height: 1.08 !important;
+  }
+  .ecocycle-home .grid {
+    min-width: 0;
+  }
+  .ecocycle-home a,
+  .ecocycle-home button {
+    max-width: 100%;
+  }
+
+  /* Shared page gutters and compact headings. */
+  .ecocycle-main > main,
+  .ecocycle-main main {
+    max-width: 100%;
+  }
+  .ecocycle-main .mx-auto.max-w-\[1360px\] {
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+  }
+  .ecocycle-main h1 {
+    font-size: clamp(1.65rem, 7vw, 2.35rem) !important;
+    line-height: 1.1 !important;
+    overflow-wrap: anywhere;
+  }
+  .ecocycle-main h2 {
+    overflow-wrap: anywhere;
+  }
+  .ecocycle-main .glass-panel {
+    border-radius: 22px !important;
+  }
+
+  /* Catalogs and recycling: compact glass headers, filters wrap neatly. */
+  .ecocycle-main .grid {
+    min-width: 0;
+  }
+  .ecocycle-main form {
+    padding: 16px !important;
+    border-radius: 22px !important;
+  }
+  .ecocycle-main input,
+  .ecocycle-main select,
+  .ecocycle-main textarea {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .leaflet-container {
+    width: 100% !important;
+    min-height: 300px;
+    border-radius: 18px !important;
+  }
+
+  /* Subscription cards: one column on narrow phones, no hover zoom on touch. */
+  .premium-plan-card {
+    padding: 20px !important;
+    border-radius: 24px !important;
+  }
+  .premium-plan-card:hover,
+  .premium-plan-card:hover.premium-featured {
+    transform: none !important;
+  }
+  .premium-activation-banner {
+    border-radius: 20px !important;
+    padding: 14px !important;
+    line-height: 1.5 !important;
+    overflow-wrap: anywhere;
+  }
+
+  /* Profile tabs and metrics become touch-friendly and compact. */
+  .ecocycle-main [role="tablist"] {
+    max-width: 100%;
+    overflow-x: auto;
+    flex-wrap: nowrap !important;
+    padding-bottom: 5px;
+    scrollbar-width: thin;
+  }
+  .ecocycle-main [role="tab"] {
+    flex: 0 0 auto;
+    min-height: 42px;
+  }
+
+  /* Admin: horizontal scroll for section tabs and data tables instead of squashed columns. */
+  .ecocycle-admin {
+    padding: 14px !important;
+  }
+  .ecocycle-admin > header {
+    align-items: flex-start !important;
+  }
+  .ecocycle-admin > header h1 {
+    font-size: 1.65rem !important;
+  }
+  .ecocycle-admin > header button {
+    min-height: 42px;
+  }
+  .ecocycle-admin > div.grid {
+    display: block !important;
+  }
+  .ecocycle-admin aside {
+    margin-bottom: 14px;
+    min-width: 0;
+  }
+  .ecocycle-admin aside nav {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    gap: 7px !important;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    padding: 9px !important;
+    scrollbar-width: thin;
+  }
+  .ecocycle-admin aside nav button {
+    flex: 0 0 auto;
+    min-height: 42px;
+    white-space: nowrap;
+    padding: 10px 13px !important;
+  }
+  .ecocycle-admin table {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+    white-space: nowrap;
+    -webkit-overflow-scrolling: touch;
+  }
+  .ecocycle-admin .grid.grid-cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  .ecocycle-admin .admin-glass {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  /* Footer stacks cleanly. */
+  footer .mx-auto.grid {
+    grid-template-columns: 1fr !important;
+    gap: 24px !important;
+    padding-left: 18px !important;
+    padding-right: 18px !important;
+  }
+  footer .mx-auto.mt-12 {
+    margin-top: 28px !important;
+    padding-left: 18px !important;
+    padding-right: 18px !important;
+  }
+}
+
+@media (max-width: 420px) {
+  .ecocycle-wordmark {
+    font-size: clamp(3.05rem, 14.5vw, 3.8rem) !important;
+  }
+  .ecocycle-nav > a:first-child span:last-child {
+    font-size: 16px !important;
+  }
+  .ecocycle-ring-wrap {
+    width: 76vw !important;
+    right: -31vw !important;
+  }
+  .ecocycle-admin .grid.grid-cols-2 {
+    gap: 8px !important;
+  }
+  .ecocycle-admin .admin-glass {
+    padding: 12px !important;
+  }
+}
+
+/* Tablet layouts keep the desktop feeling while reducing density. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .ecocycle-wordmark {
+    font-size: clamp(7rem, 14vw, 10rem) !important;
+  }
+  .ecocycle-admin {
+    padding: 20px !important;
+  }
+  .ecocycle-admin > div.grid {
+    grid-template-columns: 1fr !important;
+  }
+  .ecocycle-admin aside nav {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+}
