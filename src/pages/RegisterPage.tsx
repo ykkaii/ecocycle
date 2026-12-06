@@ -187,7 +187,7 @@ export const RegisterPage = () => {
             onChange={(e) => setForm({ ...form, company: e.target.value })}
           />
 
-          <Button type="submit" fullWidth disabled={loading}>
+          <Button type="submit" fullWidth disabled={loading} className="min-h-[54px] !bg-[#4F6035] !text-white !border-[#43522D] text-base font-bold shadow-[0_12px_28px_rgba(54,69,34,.24)]">
             {loading ? 'Создаём аккаунт...' : 'Зарегистрироваться'}
           </Button>
         </form>

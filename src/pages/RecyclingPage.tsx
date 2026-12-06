@@ -277,10 +277,10 @@ export const RecyclingPage = () => {
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <Link to="/login" className="w-full sm:w-auto">
-                <Button fullWidth className="sm:w-auto">Войти</Button>
+                <Button fullWidth className="sm:w-auto min-h-[50px] !bg-[#4F6035] !text-white !border-[#43522D] shadow-[0_10px_26px_rgba(54,69,34,.22)]">Войти</Button>
               </Link>
               <Link to="/register" className="w-full sm:w-auto">
-                <Button variant="outline" fullWidth className="sm:w-auto">
+                <Button variant="outline" fullWidth className="sm:w-auto min-h-[50px] !bg-white !text-[#354329] !border-2 !border-[#788B4A]">
                   Регистрация
                 </Button>
               </Link>
@@ -418,7 +418,7 @@ export const RecyclingPage = () => {
                 />
               </div>
 
-              <Button type="submit" fullWidth size="lg" disabled={submitting}>
+              <Button type="submit" fullWidth size="lg" disabled={submitting} className="min-h-[56px] !bg-[#4F6035] !text-white !border-[#43522D] text-base font-bold shadow-[0_12px_28px_rgba(54,69,34,.24)]">
                 {submitting ? 'Отправляем...' : 'Отправить заявку'}
               </Button>
             </form>

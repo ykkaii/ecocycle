@@ -1342,3 +1342,61 @@ input, select, textarea {
     overflow-x: auto;
   }
 }
+
+
+/* V11 — high-contrast, always-visible primary actions */
+.ecocycle-main button[type="submit"],
+.ecocycle-main form button[type="submit"],
+.ecocycle-main a > button:not([aria-haspopup]) {
+  position: relative !important;
+  z-index: 3 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-height: 52px !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  background: #4F6035 !important;
+  color: #fff !important;
+  border: 1px solid #43522D !important;
+  border-radius: 999px !important;
+  box-shadow: 0 10px 26px rgba(54,69,34,.22), inset 0 1px 0 rgba(255,255,255,.16) !important;
+  font-weight: 800 !important;
+  text-shadow: 0 1px 1px rgba(0,0,0,.12);
+}
+.ecocycle-main button[type="submit"]:hover,
+.ecocycle-main form button[type="submit"]:hover,
+.ecocycle-main a > button:not([aria-haspopup]):hover {
+  background: #3F5029 !important;
+  color: #fff !important;
+  box-shadow: 0 14px 32px rgba(54,69,34,.28) !important;
+}
+.ecocycle-main button[type="submit"]:disabled {
+  background: #68764F !important;
+  color: rgba(255,255,255,.94) !important;
+  opacity: 1 !important;
+  cursor: wait;
+}
+.ecocycle-main a > button {
+  min-height: 50px !important;
+}
+.ecocycle-main button:focus-visible,
+.ecocycle-main a:focus-visible {
+  outline: 3px solid rgba(120,139,74,.48) !important;
+  outline-offset: 3px !important;
+}
+.ecocycle-main .glass-panel form button[type="submit"],
+.ecocycle-main form button[type="submit"] {
+  width: 100% !important;
+  margin-top: 6px;
+}
+@media (max-width: 767px) {
+  .ecocycle-main form button[type="submit"] {
+    min-height: 56px !important;
+    font-size: 16px !important;
+    position: relative !important;
+  }
+  .ecocycle-main a > button {
+    width: 100% !important;
+  }
+}

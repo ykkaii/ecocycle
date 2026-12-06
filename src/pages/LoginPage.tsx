@@ -74,7 +74,7 @@ export const LoginPage = () => {
             autoComplete="current-password"
           />
 
-          <Button type="submit" fullWidth disabled={loading}>
+          <Button type="submit" fullWidth disabled={loading} className="min-h-[54px] !bg-[#4F6035] !text-white !border-[#43522D] text-base font-bold shadow-[0_12px_28px_rgba(54,69,34,.24)]">
             {loading ? 'Входим...' : 'Войти'}
           </Button>
         </form>

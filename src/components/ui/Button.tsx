@@ -20,11 +20,11 @@ export const Button = ({
 
   const variants = {
     primary:
-      'bg-olive text-white hover:bg-olive-dark',
+      '!bg-[#4F6035] !text-white border border-[#43522D] shadow-[0_10px_26px_rgba(54,69,34,.22)] hover:!bg-[#3F5029] hover:shadow-[0_14px_32px_rgba(54,69,34,.28)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#A9C66A]/45',
     secondary:
       'bg-pine text-white hover:bg-pine/90',
     outline:
-      'border border-white/85 bg-white/72 text-pine hover:border-olive hover:bg-white/88 backdrop-blur-xl shadow-[0_10px_24px_rgba(37,45,28,.06)]',
+      'border-2 !border-[#788B4A] !bg-white !text-[#354329] shadow-[0_8px_22px_rgba(54,69,34,.12)] hover:!border-[#4F6035] hover:!bg-[#EEF3E4] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#A9C66A]/45',
     ghost:
       'text-muted hover:text-pine hover:bg-lime/50',
     white:
