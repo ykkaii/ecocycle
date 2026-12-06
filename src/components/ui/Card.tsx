@@ -12,7 +12,7 @@ export const Card = ({
   ...rest
 }: Props) => (
   <div
-    className={`bg-white border border-line rounded-card p-5 ${
+    className={`glass-panel rounded-card p-5 ${
       hover ? 'hover:border-olive/40 transition-colors' : ''
     } ${className}`}
     {...rest}

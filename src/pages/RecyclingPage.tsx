@@ -122,18 +122,20 @@ export const RecyclingPage = () => {
 
   return (
     <div className="bg-[#F6F7F1]">
-      <div className="bg-[#EAF3D7]/70 border-b border-[#DDE5D8]">
-        <div className="mx-auto max-w-[1360px] px-5 lg:px-10 py-12 md:py-16">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#788B4A] mb-3">
-            Сеть переработки
-          </p>
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-[#173F35] tracking-tight leading-[1.15] mb-3">
-            Перемещайте материал через проверенные объекты
-          </h1>
-          <p className="text-[15px] text-[#65756F] leading-relaxed max-w-2xl">
-            Найдите ближайший пункт или оставьте заявку на вывоз и переработку —
-            они вернутся в производство или превратятся в компост.
-          </p>
+      <div className="border-b border-[#DDE5D8]/50 bg-transparent">
+        <div className="mx-auto max-w-[1360px] px-5 py-7 lg:px-10 lg:py-8">
+          <div className="glass-panel rounded-[28px] px-5 py-5 lg:px-7 lg:py-6">
+            <p className="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-[#788B4A]">
+              Сеть переработки
+            </p>
+            <h1 className="max-w-3xl text-balance text-3xl font-bold leading-[1.08] tracking-[-0.045em] text-[#173F35] md:text-[2.6rem]">
+              Перемещайте материал через проверенные объекты
+            </h1>
+            <p className="mt-3 max-w-2xl text-sm leading-6 text-[#52645D] md:text-[15px]">
+              Найдите ближайший пункт или оставьте заявку на вывоз и переработку —
+              они вернутся в производство или превратятся в компост.
+            </p>
+          </div>
         </div>
       </div>
 

@@ -125,21 +125,23 @@ export const CatalogPage = ({ kind }: Props) => {
 
   return (
     <div className="min-h-screen bg-[#F6F7F1]">
-      <div className="border-b border-[#DDE5D8] bg-[#EAF3D7]/70">
-        <div className="mx-auto max-w-[1360px] px-5 py-14 lg:px-10 lg:py-16">
+      <div className="border-b border-[#DDE5D8]/50 bg-transparent">
+        <div className="mx-auto max-w-[1360px] px-5 py-7 lg:px-10 lg:py-8">
+          <div className="glass-panel rounded-[28px] px-5 py-5 lg:px-7 lg:py-6">
           <p className="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-[#788B4A]">
             {kind === 'raw' ? 'Биржа сырья' : 'Циркулярная продукция'}
           </p>
-          <h1 className="max-w-3xl text-balance text-4xl font-bold leading-[1.05] tracking-[-0.045em] text-[#173F35] md:text-5xl">
+          <h1 className="max-w-3xl text-balance text-4xl font-bold leading-[1.05] tracking-[-0.045em] text-[#173F35] md:text-[2.6rem]">
             {kind === 'raw'
               ? 'Подберите сырьё для вашего процесса'
               : 'Продукция из восстановленных материалов'}
           </h1>
-          <p className="mt-4 max-w-xl text-base leading-7 text-[#52645D]">
+          <p className="mt-4 max-w-2xl text-sm leading-6 md:text-[15px] text-[#52645D]">
             {kind === 'raw'
               ? 'Сравнивайте проверенные побочные продукты АПК по объёму, региону и доступности.'
               : 'Закупайте прослеживаемые изделия с меньшим следом у проверенных производителей.'}
           </p>
+          </div>
         </div>
       </div>
 

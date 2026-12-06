@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { LogOut, Menu, Plus, X, Shield } from 'lucide-react';
 import { LogoMark } from '../ui/LogoMark';
@@ -10,15 +10,6 @@ export const Header = () => {
   const navigate = useNavigate();
   const { user, profile, signOut } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const isHome = location.pathname === '/';
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
 
   const publicLinks = [
     { to: '/catalog/raw', label: 'Сырьё' },
@@ -53,13 +44,9 @@ export const Header = () => {
 
   return (
     <header
-      className={`sticky top-0 z-50 border-b transition-all duration-300 ${
-        isHome && !scrolled && !menuOpen
-          ? 'border-white/30 bg-[#F6F7F1]/72 backdrop-blur-md'
-          : 'border-[#DDE5D8] bg-[#F6F7F1]/95 backdrop-blur-md'
-      }`}
+      className={`${location.pathname === '/' ? 'absolute inset-x-0 top-0' : 'sticky top-0'} z-50 bg-transparent px-3 pt-3 transition-all duration-300 sm:px-5`}
     >
-      <div className="mx-auto flex h-[72px] max-w-[1440px] items-center justify-between px-5 lg:px-10">
+      <div className="ecocycle-nav mx-auto flex h-[64px] max-w-[1480px] items-center justify-between rounded-[22px] border border-white/85 bg-white/78 px-4 shadow-[0_12px_32px_rgba(47,59,35,.08)] backdrop-blur-2xl sm:px-6 lg:px-8">
         <Link to="/" className="flex items-center gap-2.5 text-[#173F35]" onClick={closeMenu}>
           <span className="grid size-11 shrink-0 place-items-center">
             <LogoMark className="w-11 h-11 object-contain" />
@@ -86,7 +73,7 @@ export const Header = () => {
             <>
               <Link
                 to="/profile"
-                className="flex h-11 items-center gap-2 rounded-full border border-[#173F35]/15 bg-white/80 pl-1.5 pr-4 text-sm font-semibold text-[#173F35]"
+                className="flex h-10 items-center gap-2 rounded-full border border-white/90 bg-white/68 pl-1.5 pr-4 text-sm font-semibold text-[#173F35] backdrop-blur-xl"
               >
                 <span className="grid size-8 place-items-center rounded-full bg-[#A9C66A] text-xs font-bold">
                   {(profile?.name || 'U').slice(0, 1).toUpperCase()}
@@ -149,7 +136,7 @@ export const Header = () => {
       </div>
 
       {menuOpen && (
-        <div className="border-t border-[#DDE5D8] bg-[#F6F7F1] p-5 lg:hidden">
+        <div className="ecocycle-mobile-menu mx-auto mt-2 max-w-[1500px] rounded-[22px] border border-white/80 bg-white/90 p-5 shadow-xl backdrop-blur-2xl lg:hidden">
           <nav className="flex flex-col gap-1">
             {navLinks.map((link) => (
               <Link

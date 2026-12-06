@@ -15,8 +15,8 @@
 
   body {
     font-family: 'Manrope', system-ui, -apple-system, sans-serif;
-    background-color: #F6F7F1;
-    color: #1F302B;
+    background-color: #F3F4EF;
+    color: #292D25;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     font-size: 15px;
@@ -26,7 +26,7 @@
 
   h1, h2, h3, h4, h5 {
     font-family: 'Manrope', system-ui, sans-serif;
-    color: #173F35;
+    color: #303A26;
     font-weight: 700;
     letter-spacing: -0.02em;
     line-height: 1.15;
@@ -77,7 +77,9 @@
 @layer components {
   .card-border {
     border: 1px solid #DDE5D8;
-    background: #FFFFFF;
+    background: rgba(255,255,255,.82);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
   }
 
   /* Eco-futurism motion */
@@ -152,8 +154,8 @@
   }
 
   .glass-panel {
-    background: rgba(246, 247, 241, 0.82);
-    backdrop-filter: blur(14px);
+    background: rgba(255, 255, 255, 0.72);
+    backdrop-filter: blur(22px);
     -webkit-backdrop-filter: blur(14px);
     border: 1px solid rgba(221, 229, 216, 0.9);
   }
@@ -254,5 +256,782 @@
   }
   .hero-canopy {
     transform: none;
+  }
+}
+
+
+/* EcoCycle presentation identity: editorial white space, meadow greens and liquid glass. */
+.ecocycle-cover { background: #f2f3f0; }
+.ecocycle-cover > div { box-shadow: 0 16px 55px rgba(37, 45, 28, .045); }
+.ecocycle-wordmark { font-family: 'Manrope', Arial, sans-serif; }
+.ecocycle-hero-art { isolation: isolate; }
+.ecocycle-glass-pill {
+  border: 1px solid rgba(255,255,255,.78);
+  background: rgba(250,252,246,.72);
+  box-shadow: 0 8px 28px rgba(20,35,16,.12), inset 0 1px 0 rgba(255,255,255,.9);
+  backdrop-filter: blur(18px) saturate(145%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  transition: transform .25s ease, background .25s ease;
+}
+.ecocycle-glass-pill:hover { transform: translateY(-2px); background: rgba(255,255,255,.9); }
+.ecocycle-nav { transition: box-shadow .25s ease, background .25s ease; }
+.ecocycle-mobile-menu { backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); }
+.glass-panel {
+  background: rgba(255,255,255,.72);
+  border: 1px solid rgba(255,255,255,.82);
+  box-shadow: 0 18px 55px rgba(46,57,35,.08), inset 0 1px 0 rgba(255,255,255,.9);
+  backdrop-filter: blur(22px) saturate(135%);
+  -webkit-backdrop-filter: blur(22px) saturate(135%);
+}
+.card-border {
+  border-color: rgba(255,255,255,.9);
+  background: rgba(255,255,255,.82);
+  box-shadow: 0 12px 40px rgba(49,60,37,.055);
+  backdrop-filter: blur(14px);
+}
+@media (max-width: 640px) {
+  .ecocycle-cover { padding-top: 8px; }
+  .ecocycle-cover > div { min-height: 0; }
+  .ecocycle-hero-art { margin-top: 1.25rem; }
+}
+
+/* Shared glass surfaces for marketplace, role workspaces and account pages. */
+main .rounded-2xl.border.bg-white,
+main .rounded-3xl.border.bg-white,
+main .rounded-\[28px\].border.bg-white,
+main .rounded-\[30px\].border.bg-white {
+  background: rgba(255,255,255,.78) !important;
+  border-color: rgba(255,255,255,.92) !important;
+  box-shadow: 0 14px 42px rgba(48,58,35,.065), inset 0 1px 0 rgba(255,255,255,.9);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+/* EcoCycle: shared presentation system across every route */
+:root {
+  --eco-ink: #252525;
+  --eco-olive: #59643a;
+  --eco-leaf: #8ca34e;
+  --eco-paper: #f4f4f0;
+  --eco-glass: rgba(255,255,255,.72);
+  --eco-line: rgba(100,116,69,.20);
+}
+body { background: var(--eco-paper); color: var(--eco-ink); }
+main { background: linear-gradient(180deg,#f7f7f4 0%,#eef1e8 100%); }
+main > * { isolation: isolate; }
+.ecocycle-nav {
+  background: rgba(255,255,255,.76) !important;
+  border-color: rgba(255,255,255,.94) !important;
+  box-shadow: 0 14px 42px rgba(37,45,28,.09), inset 0 1px 0 #fff !important;
+  backdrop-filter: blur(26px) saturate(145%);
+}
+.ecocycle-nav a, .ecocycle-mobile-menu a { letter-spacing: -.015em; }
+.ecocycle-hero-cta {
+  border: 1px solid rgba(255,255,255,.94);
+  background: rgba(244,247,233,.88);
+  box-shadow: 0 12px 32px rgba(20,35,16,.16), inset 0 1px 0 #fff;
+  backdrop-filter: blur(18px) saturate(145%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  transition: transform .25s ease, box-shadow .25s ease, background .25s ease;
+}
+.ecocycle-hero-cta:hover { transform: translateY(-3px); background: #fff; box-shadow: 0 18px 38px rgba(20,35,16,.2); }
+.ecocycle-hero-cta-secondary { background: rgba(255,255,255,.9); }
+.ecocycle-hero-art { isolation: isolate; background: #fff; }
+.ecocycle-hero-art > img:first-child { filter: saturate(1.12) contrast(1.03); }
+.ecocycle-hero-sky { pointer-events:none; background: linear-gradient(#fff 0%,rgba(255,255,255,.74) 55%,transparent 100%); }
+.ecocycle-orbit-ring {
+  max-height: 94%;
+  aspect-ratio: 1;
+  filter: drop-shadow(0 22px 24px rgba(25,34,18,.2));
+  will-change: transform;
+}
+/* Consistent liquid-glass treatment for cards and workspaces on all routes. */
+main .rounded-2xl.border, main .rounded-3xl.border,
+main .rounded-\[22px\].border, main .rounded-\[24px\].border,
+main .rounded-\[28px\].border, main .rounded-\[30px\].border,
+main .glass-panel, main .card-border {
+  border-color: rgba(255,255,255,.88) !important;
+  box-shadow: 0 16px 46px rgba(48,58,35,.075), inset 0 1px 0 rgba(255,255,255,.92);
+  backdrop-filter: blur(18px) saturate(130%);
+  -webkit-backdrop-filter: blur(18px) saturate(130%);
+}
+main input:not([type=checkbox]):not([type=radio]), main select, main textarea {
+  border-color: rgba(100,116,69,.25) !important;
+  background: rgba(255,255,255,.78) !important;
+  color: #252a20 !important;
+  border-radius: 14px !important;
+  box-shadow: inset 0 1px 3px rgba(35,45,22,.035);
+  backdrop-filter: blur(12px);
+}
+main input:focus, main select:focus, main textarea:focus {
+  outline: none;
+  border-color: rgba(120,139,74,.72) !important;
+  box-shadow: 0 0 0 4px rgba(140,163,78,.13) !important;
+}
+main button:not(.leaflet-control-zoom-in):not(.leaflet-control-zoom-out) {
+  letter-spacing: -.01em;
+}
+main .bg-white { background-color: rgba(255,255,255,.82); }
+main .text-\[\#173F35\], main .text-\[\#303A26\] { color: #39432b; }
+main .bg-\[\#173F35\] { background-color: #4f5c35; }
+main .hover\:bg-\[\#225548\]:hover { background-color: #687846; }
+main .text-\[\#788B4A\] { color: #718343; }
+main .border-\[\#DDE5D8\] { border-color: rgba(100,116,69,.2); }
+.ecocycle-wordmark { font-family: 'Manrope', Arial, sans-serif; font-weight: 900; }
+@media (max-width: 640px) {
+  .ecocycle-hero-art { height: 340px; }
+  .ecocycle-ring-wrap { width: min(76vw, 340px); right: -2%; top: 54%; }
+  .ecocycle-hero-cta { min-height: 56px; padding-inline: 20px; font-size: 15px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ecocycle-hero-cta { transition: none; }
+}
+
+/* Auth, forms, lists and role dashboards share the same soft glass language. */
+main .rounded-btn, main .rounded-xl.border, main .rounded-lg.border {
+  border-color: rgba(255,255,255,.9) !important;
+  background: rgba(255,255,255,.78);
+  box-shadow: 0 12px 36px rgba(48,58,35,.055), inset 0 1px 0 rgba(255,255,255,.95);
+}
+main form { color: #303529; }
+main form label { color: #515c3d; font-weight: 650; letter-spacing: -.01em; }
+main form button[type=submit], main a[class*="bg-[#173F35]"], main button[class*="bg-[#173F35]"] {
+  box-shadow: 0 10px 24px rgba(66,81,43,.16), inset 0 1px 0 rgba(255,255,255,.16);
+}
+main table { border-color: rgba(100,116,69,.16); }
+main th { color: #4b5735; background: rgba(238,242,225,.78); }
+main td { color: #3f4636; }
+footer { background: rgba(246,247,241,.94) !important; border-color: rgba(100,116,69,.16) !important; }
+
+/* EcoCycle visual system — full-bleed meadow hero and consistent glass UI. */
+.ecocycle-cover {
+  width: 100%;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: #fff !important;
+}
+.ecocycle-cover > div {
+  width: 100%;
+  max-width: none !important;
+  margin: 0 !important;
+  overflow: hidden;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+.ecocycle-hero-art {
+  width: 100%;
+  margin: 0 !important;
+  background: #47732d;
+  overflow: hidden;
+}
+.ecocycle-hero-art > img:first-child {
+  object-fit: cover;
+  object-position: center 70%;
+  filter: saturate(1.12) contrast(1.04);
+}
+.ecocycle-hero-sky {
+  height: 7% !important;
+  background: linear-gradient(180deg, rgba(255,255,255,.62), rgba(255,255,255,0));
+}
+.ecocycle-ring-wrap {
+  width: clamp(360px, 42vw, 680px) !important;
+  right: clamp(18px, 4vw, 76px) !important;
+  top: 50%;
+  perspective: 1100px;
+  overflow: visible;
+}
+.ecocycle-orbit-ring {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+  filter: drop-shadow(0 18px 26px rgba(13,25,9,.24));
+  backface-visibility: visible;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.ecocycle-wordmark {
+  font-size: clamp(4.5rem, 14vw, 14rem) !important;
+  line-height: .78 !important;
+  letter-spacing: -.095em !important;
+}
+.ecocycle-hero-cta {
+  min-width: 220px;
+  justify-content: center;
+  font-size: clamp(1rem, 1.2vw, 1.25rem) !important;
+}
+
+/* Unified page canvas: white editorial base, soft olive atmosphere and glass cards. */
+.ecocycle-main {
+  position: relative;
+  isolation: isolate;
+  min-height: 72vh;
+  overflow: clip;
+  background:
+    radial-gradient(ellipse at 8% 8%, rgba(205,222,164,.18), transparent 34rem),
+    radial-gradient(ellipse at 94% 28%, rgba(190,207,149,.14), transparent 30rem),
+    linear-gradient(180deg, #f8f9f5 0%, #f0f3e9 100%) !important;
+}
+.ecocycle-main > * { position: relative; z-index: 1; }
+.ecocycle-main .glass-panel,
+.ecocycle-main .card-border,
+.ecocycle-main .rounded-xl.border,
+.ecocycle-main .rounded-2xl.border,
+.ecocycle-main .rounded-3xl.border,
+.ecocycle-main .rounded-\[18px\].border,
+.ecocycle-main .rounded-\[22px\].border,
+.ecocycle-main .rounded-\[24px\].border,
+.ecocycle-main .rounded-\[28px\].border,
+.ecocycle-main .rounded-\[30px\].border {
+  background: rgba(255,255,255,.70) !important;
+  border: 1px solid rgba(255,255,255,.94) !important;
+  box-shadow: 0 16px 46px rgba(46,57,35,.075), inset 0 1px 0 rgba(255,255,255,.96) !important;
+  backdrop-filter: blur(20px) saturate(138%);
+  -webkit-backdrop-filter: blur(20px) saturate(138%);
+}
+.ecocycle-main h1,
+.ecocycle-main h2,
+.ecocycle-main h3 { color: #303a26; }
+.ecocycle-main input:not([type=checkbox]):not([type=radio]),
+.ecocycle-main select,
+.ecocycle-main textarea {
+  border: 1px solid rgba(105,124,69,.24) !important;
+  background: rgba(255,255,255,.78) !important;
+  border-radius: 15px !important;
+  box-shadow: inset 0 1px 3px rgba(35,45,22,.035);
+  backdrop-filter: blur(12px);
+}
+.ecocycle-main input:focus,
+.ecocycle-main select:focus,
+.ecocycle-main textarea:focus {
+  outline: none;
+  border-color: rgba(120,139,74,.72) !important;
+  box-shadow: 0 0 0 4px rgba(140,163,78,.13) !important;
+}
+.ecocycle-main button,
+.ecocycle-main a[class*="rounded-full"] { transition: transform .22s ease, box-shadow .22s ease, background .22s ease; }
+.ecocycle-main button:hover,
+.ecocycle-main a[class*="rounded-full"]:hover { box-shadow: 0 10px 26px rgba(52,68,33,.11); }
+.ecocycle-main table { overflow: hidden; border-radius: 16px; }
+.ecocycle-main th { background: rgba(229,236,211,.72) !important; color: #4b5735 !important; }
+.ecocycle-main td { border-color: rgba(105,124,69,.12) !important; }
+.ecocycle-main form { border-radius: 26px; }
+.ecocycle-main form label { color: #515c3d; font-weight: 650; }
+.ecocycle-nav { border-radius: 24px !important; }
+
+@media (max-width: 768px) {
+  .ecocycle-cover > div > div:first-child { padding: 2rem 1.25rem 1.75rem !important; }
+  .ecocycle-wordmark { font-size: clamp(4rem, 17vw, 8rem) !important; }
+  .ecocycle-hero-art { height: clamp(340px, 76vw, 520px) !important; }
+  .ecocycle-ring-wrap { width: min(76vw, 430px) !important; right: -2% !important; top: 53%; }
+  .ecocycle-hero-cta { min-width: min(100%, 210px); min-height: 60px !important; padding-inline: 1.2rem !important; font-size: 1rem !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ecocycle-orbit-ring { animation: none !important; }
+}
+/* Let the shared page canvas show through full-page route wrappers. */
+.ecocycle-main > div[class*="min-h-screen"][class*="bg-"] {
+  background: transparent !important;
+}
+.ecocycle-main > div[class*="bg-[#F6F7F1]"],
+.ecocycle-main > div[class*="bg-[#f6f7f1]"] {
+  background: transparent !important;
+}
+
+/* EcoCycle visual harmonization v4: seamless meadow, half-visible clockwise chrome ring. */
+.ecocycle-nav {
+  background: rgba(255,255,255,.90) !important;
+  border: 1px solid rgba(255,255,255,.98) !important;
+  box-shadow: 0 10px 38px rgba(37,45,28,.075), inset 0 1px 0 rgba(255,255,255,.98) !important;
+}
+/* Keep only the floating rounded navigation surface; the full-width header stays clear. */
+header.sticky { background: transparent !important; box-shadow: none !important; }
+.ecocycle-hero-art {
+  height: clamp(440px, 52vw, 790px) !important;
+  overflow: hidden !important;
+  background: #f8f9f5 !important;
+}
+.ecocycle-hero-art > img:first-child {
+  object-position: center bottom !important;
+  filter: saturate(1.2) contrast(1.06) brightness(1.015) !important;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 72%, rgba(0,0,0,.92) 82%, rgba(0,0,0,.48) 93%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 72%, rgba(0,0,0,.92) 82%, rgba(0,0,0,.48) 93%, transparent 100%);
+}
+.ecocycle-hero-sky { display: none !important; }
+.ecocycle-ring-wrap {
+  width: clamp(480px, 56vw, 900px) !important;
+  right: clamp(-470px, -28vw, -250px) !important;
+  top: 53% !important;
+  transform: translateY(-50%) !important;
+  perspective: none !important;
+  pointer-events: none;
+}
+.ecocycle-orbit-ring {
+  display: block;
+  width: 100% !important;
+  height: auto !important;
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+  transform-origin: 50% 50% !important;
+  transform-style: flat !important;
+  backface-visibility: visible !important;
+  filter: drop-shadow(0 20px 24px rgba(21,34,13,.22));
+  will-change: transform;
+}
+/* Smoothly blend the meadow into the next content section instead of a hard edge. */
+.ecocycle-home {
+  background: #f8f9f5 !important;
+}
+.ecocycle-home > section:first-child {
+  background: #fff !important;
+}
+.ecocycle-home > section:first-child > div:first-child {
+  box-shadow: none !important;
+}
+.ecocycle-home > section:nth-of-type(2) {
+  position: relative;
+  margin-top: -1px;
+  background: linear-gradient(180deg, #f8f9f5 0%, #f6f7f1 36%, #f6f7f1 100%) !important;
+}
+.ecocycle-home > section:nth-of-type(2)::before {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  left: 0; right: 0; top: -110px;
+  height: 180px;
+  background: linear-gradient(180deg, rgba(248,249,245,0), #f8f9f5 76%);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+}
+.ecocycle-home > section:nth-of-type(2) > div,
+.ecocycle-home > section:nth-of-type(3) > div,
+.ecocycle-home > section:nth-of-type(4) > div { position: relative; z-index: 1; }
+.ecocycle-home > section:nth-of-type(3) {
+  background: linear-gradient(135deg, rgba(230,239,211,.88), rgba(247,249,242,.96)) !important;
+}
+.ecocycle-home > section:nth-of-type(4) {
+  background: linear-gradient(180deg, #f7f8f3, #eef2e5) !important;
+}
+.ecocycle-home > section:nth-of-type(5) {
+  background: linear-gradient(135deg, rgba(231,239,215,.96), rgba(248,249,245,.94)) !important;
+}
+/* Shared page atmosphere: subtle blurred meadow glow behind glass surfaces on every route. */
+.ecocycle-main {
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.96) 0%, rgba(248,249,245,.94) 56%, rgba(239,243,231,.94) 100%),
+    url('/bg/meadow-hero.png') center bottom / 100% auto no-repeat !important;
+}
+.ecocycle-main .glass-panel,
+.ecocycle-main .card-border,
+.ecocycle-main .rounded-xl.border,
+.ecocycle-main .rounded-2xl.border,
+.ecocycle-main .rounded-3xl.border,
+.ecocycle-main .rounded-\[18px\].border,
+.ecocycle-main .rounded-\[22px\].border,
+.ecocycle-main .rounded-\[24px\].border,
+.ecocycle-main .rounded-\[28px\].border,
+.ecocycle-main .rounded-\[30px\].border {
+  background: rgba(255,255,255,.72) !important;
+  border-color: rgba(255,255,255,.94) !important;
+  box-shadow: 0 16px 48px rgba(46,57,35,.07), inset 0 1px 0 rgba(255,255,255,.96) !important;
+  backdrop-filter: blur(22px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(140%) !important;
+}
+.ecocycle-main form {
+  background: rgba(255,255,255,.64);
+  border: 1px solid rgba(255,255,255,.92);
+  box-shadow: 0 18px 52px rgba(46,57,35,.07), inset 0 1px 0 rgba(255,255,255,.96);
+  backdrop-filter: blur(22px) saturate(135%);
+  -webkit-backdrop-filter: blur(22px) saturate(135%);
+}
+.ecocycle-main > * { position: relative; z-index: 1; }
+footer {
+  background: rgba(248,249,245,.82) !important;
+  backdrop-filter: blur(20px) saturate(130%);
+  -webkit-backdrop-filter: blur(20px) saturate(130%);
+}
+@media (max-width: 768px) {
+  .ecocycle-hero-art { height: clamp(360px, 90vw, 520px) !important; }
+  .ecocycle-ring-wrap {
+    width: min(82vw, 480px) !important;
+    right: -40vw !important;
+    top: 54% !important;
+  }
+  .ecocycle-hero-art > img:first-child {
+    object-position: 55% bottom !important;
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 70%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 0%, #000 70%, transparent 100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ecocycle-orbit-ring { animation: none !important; }
+}
+
+/* V5 refinements: stronger harmony with EcoCycle hero */
+body {
+  background:
+    radial-gradient(circle at top center, rgba(236,241,226,.78), transparent 38%),
+    linear-gradient(180deg, #f7f7f4 0%, #eef2e9 100%);
+}
+.ecocycle-main {
+  background: linear-gradient(180deg,#f6f7f2 0%,#f1f4ec 42%,#edf1e7 100%);
+}
+.ecocycle-nav {
+  background: rgba(255,255,255,.84) !important;
+  border: 1px solid rgba(255,255,255,.94) !important;
+  backdrop-filter: blur(24px) saturate(145%);
+  -webkit-backdrop-filter: blur(24px) saturate(145%);
+}
+.ecocycle-mobile-menu {
+  background: rgba(255,255,255,.88) !important;
+}
+.ecocycle-meadow-image {
+  filter: saturate(1.16) contrast(1.02);
+}
+.ecocycle-orbit-ring {
+  max-height: 94%;
+  aspect-ratio: 1;
+  filter: none !important;
+  will-change: transform;
+}
+.ecocycle-ring-wrap {
+  overflow: visible;
+}
+.ecocycle-hero-bottom-blend {
+  background:
+    linear-gradient(180deg,
+      rgba(246,247,241,0) 0%,
+      rgba(246,247,241,0.06) 28%,
+      rgba(246,247,241,0.24) 52%,
+      rgba(246,247,241,0.62) 76%,
+      rgba(246,247,241,0.92) 90%,
+      #F6F7F1 100%);
+  filter: blur(6px);
+  transform: translateY(16px) scale(1.02);
+}
+main section + section {
+  position: relative;
+}
+.glass-panel,
+main .glass-panel,
+main .card-border,
+main .rounded-xl.border,
+main .rounded-2xl.border,
+main .rounded-3xl.border,
+main .rounded-\[22px\].border,
+main .rounded-\[24px\].border,
+main .rounded-\[28px\].border,
+main .rounded-\[30px\].border,
+main .rounded-\[32px\].border {
+  background: rgba(255,255,255,.74) !important;
+  border-color: rgba(255,255,255,.90) !important;
+  box-shadow: 0 16px 46px rgba(48,58,35,.07), inset 0 1px 0 rgba(255,255,255,.92) !important;
+  backdrop-filter: blur(18px) saturate(132%);
+  -webkit-backdrop-filter: blur(18px) saturate(132%);
+}
+main .bg-white.rounded-xl,
+main .bg-white.rounded-2xl,
+main .bg-white.rounded-3xl,
+main .bg-white.rounded-\[28px\],
+main .bg-white.rounded-\[30px\],
+main .bg-white.rounded-\[32px\],
+main .rounded-xl.bg-white,
+main .rounded-2xl.bg-white,
+main .rounded-3xl.bg-white,
+main .rounded-\[28px\].bg-white,
+main .rounded-\[30px\].bg-white,
+main .rounded-\[32px\].bg-white {
+  background: rgba(255,255,255,.74) !important;
+}
+main input:not([type=checkbox]):not([type=radio]),
+main select,
+main textarea {
+  background: rgba(255,255,255,.74) !important;
+  border-color: rgba(255,255,255,.86) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+main .bg-\[#EAF3D7\]\/70,
+main .bg-\[#EAF3D7\] {
+  background: transparent !important;
+}
+/* softer premium readability */
+.premium-card-strong {
+  background: #283220 !important;
+  color: white !important;
+}
+/* smaller catalog title block */
+.catalog-compact-hero p,
+.catalog-compact-hero h1 {
+  margin-bottom: 0;
+}
+/* Footer in same language */
+footer {
+  background: linear-gradient(180deg,#f1f4ec 0%,#eef2e9 100%) !important;
+}
+footer .mx-auto:last-child {
+  border-color: rgba(100,116,69,.16) !important;
+}
+
+
+/* V6: seamless landscape fade — no separate blurred strip or visible horizontal edge. */
+.ecocycle-hero-bottom-blend {
+  display: none !important;
+}
+.ecocycle-hero-art {
+  background: #f6f7f1 !important;
+  overflow: hidden !important;
+}
+.ecocycle-hero-art > img:first-child {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 34%,
+    rgba(0,0,0,.96) 44%,
+    rgba(0,0,0,.82) 56%,
+    rgba(0,0,0,.60) 68%,
+    rgba(0,0,0,.34) 80%,
+    rgba(0,0,0,.13) 91%,
+    transparent 100%
+  ) !important;
+  mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 34%,
+    rgba(0,0,0,.96) 44%,
+    rgba(0,0,0,.82) 56%,
+    rgba(0,0,0,.60) 68%,
+    rgba(0,0,0,.34) 80%,
+    rgba(0,0,0,.13) 91%,
+    transparent 100%
+  ) !important;
+  filter: saturate(1.12) contrast(1.02) !important;
+}
+.ecocycle-home > section:first-child {
+  background: #fff !important;
+}
+.ecocycle-home > section:nth-child(2) {
+  margin-top: -7rem !important;
+  padding-top: 9rem !important;
+  background: linear-gradient(180deg, rgba(246,247,241,0) 0%, #f6f7f1 22%, #f3f5ed 100%) !important;
+}
+
+/* Premium plans: every plan uses the same legible glass surface.
+   The featured plan gets a soft olive tint, never white text on a pale background. */
+.ecocycle-main .premium-plan-card {
+  background: rgba(255,255,255,.82) !important;
+  color: #303a26 !important;
+  border: 1px solid rgba(255,255,255,.98) !important;
+  box-shadow: 0 18px 48px rgba(45,57,32,.085), inset 0 1px 0 rgba(255,255,255,.98) !important;
+  backdrop-filter: blur(22px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(140%) !important;
+}
+.ecocycle-main .premium-plan-card.premium-featured {
+  background: rgba(239,246,224,.92) !important;
+  border-color: rgba(183,202,139,.78) !important;
+}
+.ecocycle-main .premium-plan-card h2,
+.ecocycle-main .premium-plan-card p,
+.ecocycle-main .premium-plan-card li,
+.ecocycle-main .premium-plan-card span {
+  color: #3e4a32 !important;
+}
+.ecocycle-main .premium-plan-card .text-\[\#A9C66A\] {
+  color: #718b3c !important;
+}
+.ecocycle-main .premium-plan-card button {
+  background: #4f6035 !important;
+  color: #fff !important;
+  border: 1px solid rgba(79,96,53,.12) !important;
+  box-shadow: 0 10px 24px rgba(54,69,34,.16) !important;
+}
+.ecocycle-main .premium-plan-card button:hover {
+  background: #3f5029 !important;
+}
+
+/* Admin area: soften the side rail and metric panels so they blend into the page canvas. */
+.ecocycle-admin {
+  background: transparent !important;
+  color: #3e4933;
+}
+.ecocycle-admin .admin-glass {
+  background: rgba(255,255,255,.56) !important;
+  border: 1px solid rgba(255,255,255,.78) !important;
+  border-radius: 22px !important;
+  box-shadow: 0 12px 36px rgba(50,62,37,.045), inset 0 1px 0 rgba(255,255,255,.84) !important;
+  backdrop-filter: blur(22px) saturate(128%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(128%) !important;
+}
+.ecocycle-admin aside nav {
+  background: rgba(255,255,255,.50) !important;
+  border-color: rgba(255,255,255,.76) !important;
+  box-shadow: 0 14px 40px rgba(50,62,37,.04) !important;
+}
+.ecocycle-admin .admin-glass > h2,
+.ecocycle-admin .admin-glass strong {
+  color: #303a26;
+}
+.ecocycle-admin .admin-glass input,
+.ecocycle-admin .admin-glass select {
+  background: rgba(255,255,255,.62) !important;
+}
+.ecocycle-admin .admin-glass table thead {
+  background: rgba(232,239,216,.58) !important;
+}
+
+/* Common visual language across all internal pages: milky white, translucent olive glass. */
+.ecocycle-main {
+  background:
+    radial-gradient(ellipse at 10% 6%, rgba(205,222,164,.16), transparent 34rem),
+    radial-gradient(ellipse at 92% 24%, rgba(190,207,149,.12), transparent 32rem),
+    linear-gradient(180deg, #fbfcf9 0%, #f5f7f0 48%, #f0f3e9 100%) !important;
+}
+.ecocycle-main .glass-panel {
+  background: rgba(255,255,255,.72) !important;
+  border: 1px solid rgba(255,255,255,.94) !important;
+  box-shadow: 0 16px 42px rgba(46,57,35,.055), inset 0 1px 0 rgba(255,255,255,.96) !important;
+  backdrop-filter: blur(22px) saturate(138%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(138%) !important;
+}
+.ecocycle-main footer,
+footer {
+  background: rgba(249,250,246,.84) !important;
+}
+@media (max-width: 768px) {
+  .ecocycle-hero-art > img:first-child {
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 28%, rgba(0,0,0,.78) 58%, rgba(0,0,0,.32) 82%, transparent 100%) !important;
+    mask-image: linear-gradient(to bottom, #000 0%, #000 28%, rgba(0,0,0,.78) 58%, rgba(0,0,0,.32) 82%, transparent 100%) !important;
+  }
+}
+
+
+/* V7: homepage navigation floats on the white hero, without a rectangular header band. */
+.ecocycle-cover {
+  background: #fff !important;
+  padding-top: 0 !important;
+}
+.ecocycle-cover > div {
+  box-shadow: none !important;
+  background: #fff !important;
+}
+.ecocycle-cover .ecocycle-hero-art {
+  background: #fff !important;
+}
+.ecocycle-home .ecocycle-hero-art > img:first-child {
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+  opacity: 1 !important;
+}
+.ecocycle-home .ecocycle-hero-bottom-blend {
+  display: none !important;
+  opacity: 0 !important;
+  filter: none !important;
+}
+.ecocycle-home > section:nth-child(2) {
+  margin-top: 0 !important;
+  padding-top: 5rem !important;
+  background: #f6f7f1 !important;
+}
+@media (max-width: 640px) {
+  .ecocycle-home > section:nth-child(2) {
+    padding-top: 3rem !important;
+  }
+}
+
+/* Recycling header now shares the compact glass title treatment used by both catalogs. */
+.ecocycle-main .glass-panel {
+  background: rgba(255,255,255,.76) !important;
+  border-color: rgba(255,255,255,.94) !important;
+}
+
+
+/* V8 FIX: remove the old blurred pseudo-layer that was still rendered
+   above the lower edge of the meadow by the earlier visual-system rules. */
+.ecocycle-home > section:nth-of-type(2)::before,
+.ecocycle-home > section:nth-of-type(2)::after {
+  content: none !important;
+  display: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  filter: none !important;
+  background: none !important;
+}
+
+/* The hero meadow now ends cleanly; no alpha fade, blur strip or overlay. */
+.ecocycle-home .ecocycle-hero-art,
+.ecocycle-home .ecocycle-cover,
+.ecocycle-home .ecocycle-cover > div {
+  overflow: hidden !important;
+  background: #fff !important;
+}
+.ecocycle-home .ecocycle-hero-art > img:first-child {
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+  filter: saturate(1.16) contrast(1.03) !important;
+  opacity: 1 !important;
+}
+.ecocycle-home .ecocycle-hero-sky,
+.ecocycle-home .ecocycle-hero-bottom-blend {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  filter: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.ecocycle-home > section:nth-of-type(2) {
+  margin-top: 0 !important;
+  padding-top: 4.5rem !important;
+  background: #f6f7f1 !important;
+}
+
+/* Metallic ring brand mark in the navigation and footer. */
+header .ecocycle-nav img[src*="chrome-ring"],
+footer img[src*="chrome-ring"] {
+  display: block;
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 3px rgba(34,43,29,.12));
+}
+
+
+/* V9: readable subscription activation banner */
+.premium-activation-banner {
+  background: rgba(237, 245, 220, .96) !important;
+  color: #2f3b24 !important;
+  border-color: rgba(179, 201, 129, .72) !important;
+  box-shadow: 0 14px 36px rgba(53, 67, 35, .10), inset 0 1px 0 rgba(255,255,255,.92) !important;
+  backdrop-filter: blur(16px) saturate(128%) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(128%) !important;
+}
+.premium-activation-banner,
+.premium-activation-banner * {
+  color: #2f3b24 !important;
+}
+
+/* V9: interactive premium cards */
+.premium-plan-card {
+  transform-origin: center center;
+  cursor: default;
+}
+.premium-plan-card:hover {
+  transform: translateY(-10px) scale(1.028);
+  box-shadow: 0 24px 64px rgba(48, 60, 34, .14), inset 0 1px 0 rgba(255,255,255,.98) !important;
+  z-index: 2;
+}
+.premium-plan-card:hover.premium-featured {
+  transform: translateY(-12px) scale(1.034);
+  box-shadow: 0 28px 72px rgba(67, 84, 39, .18), inset 0 1px 0 rgba(255,255,255,.98) !important;
+}
+.premium-plan-card:hover button {
+  filter: saturate(1.04);
+}
+
+/* Slightly dim non-hovered cards when hovering the grid for a stronger focus effect */
+@media (hover: hover) {
+  .premium-plan-card:hover ~ .premium-plan-card {
+    opacity: .95;
   }
 }

@@ -45,8 +45,9 @@ export const PremiumPage = () => {
 
   return (
     <div className="min-h-screen bg-[#F6F7F1]">
-      <div className="border-b border-[#DDE5D8] bg-[#EAF3D7]/70">
-        <div className="mx-auto max-w-[1360px] px-5 py-14 lg:px-10 lg:py-16">
+      <div className="border-b border-[#DDE5D8]/50 bg-transparent">
+        <div className="mx-auto max-w-[1360px] px-5 py-10 lg:px-10 lg:py-12">
+          <div className="glass-panel rounded-[30px] px-6 py-8 lg:px-8 lg:py-9">
           <p className="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-[#788B4A]">
             ЭкоЦикл Premium
           </p>
@@ -57,12 +58,13 @@ export const PremiumPage = () => {
             Гибкие инструменты для команд, которые закупают, продают, перерабатывают
             и отчитываются в масштабе.
           </p>
+          </div>
         </div>
       </div>
 
       <div className="mx-auto max-w-[1360px] px-5 py-12 lg:px-10">
         {current?.active && (
-          <div className="mb-8 rounded-[24px] border border-[#A9C66A]/40 bg-[#EAF3D7] p-5 text-sm">
+          <div className="glass-panel mb-8 rounded-[24px] border border-[#A9C66A]/45 bg-[#F3F7EA]/88 p-5 text-sm text-[#173F35]">
             <p className="font-bold text-[#173F35]">
               Активен тариф «{current.planName}»
               <span className="font-normal text-[#65756F]">
@@ -75,13 +77,13 @@ export const PremiumPage = () => {
         )}
 
         {justActivated && (
-          <div className="mb-6 rounded-[24px] bg-[#173F35] p-4 text-sm text-white">
+          <div className="premium-activation-banner mb-6 rounded-[24px] border p-4 text-sm shadow-[0_16px_44px_rgba(23,63,53,.14)]">
             Тариф подключён. Приоритет и лимиты действуют для вашего аккаунта.
           </div>
         )}
 
         <div className="mb-10 flex justify-center">
-          <div className="inline-flex rounded-full border border-[#DDE5D8] bg-white p-1">
+          <div className="inline-flex rounded-full border border-white/85 bg-white/72 p-1 backdrop-blur-xl shadow-[0_10px_30px_rgba(23,63,53,.08)]">
             <button
               type="button"
               onClick={() => setYearly(false)}
@@ -121,10 +123,10 @@ export const PremiumPage = () => {
             return (
               <div
                 key={plan.id}
-                className={`relative flex flex-col rounded-[28px] border p-6 shadow-[0_15px_45px_rgba(23,63,53,.06)] ${
+                className={`premium-plan-card ${highlighted ? 'premium-featured' : ''} relative flex flex-col rounded-[28px] border p-6 shadow-[0_15px_45px_rgba(23,63,53,.06)] transition-all duration-300 ${
                   highlighted
-                    ? 'border-[#173F35] bg-[#173F35] text-white'
-                    : 'border-[#DDE5D8] bg-white text-[#173F35]'
+                    ? 'border-[#cbd8ad] bg-[#eef4df] text-[#303a26] shadow-[0_20px_50px_rgba(27,36,20,.10)]'
+                    : 'border-white/90 bg-white/78 text-[#303a26] backdrop-blur-xl'
                 }`}
               >
                 {highlighted && (
@@ -133,7 +135,7 @@ export const PremiumPage = () => {
                   </span>
                 )}
                 <p
-                  className={`text-xs font-medium ${highlighted ? 'text-white/60' : 'text-[#78847F]'}`}
+                  className={`text-xs font-medium ${highlighted ? 'text-[#586448]' : 'text-[#65756F]'}`}
                 >
                   {plan.audience}
                 </p>
@@ -141,7 +143,7 @@ export const PremiumPage = () => {
                   {plan.name}
                 </h2>
                 <p
-                  className={`mt-2 min-h-[44px] text-sm leading-6 ${highlighted ? 'text-white/70' : 'text-[#65756F]'}`}
+                  className={`mt-2 min-h-[44px] text-sm leading-6 ${highlighted ? 'text-[#4d5a3d]' : 'text-[#4E6059]'}`}
                 >
                   {plan.description}
                 </p>
@@ -157,7 +159,7 @@ export const PremiumPage = () => {
                         {formatPrice(price!)}
                       </p>
                       <p
-                        className={`text-xs ${highlighted ? 'text-white/50' : 'text-[#78847F]'}`}
+                        className={`text-xs ${highlighted ? 'text-[#586448]' : 'text-[#65756F]'}`}
                       >
                         {yearly ? 'в год' : 'в месяц'}
                       </p>
@@ -172,7 +174,7 @@ export const PremiumPage = () => {
                         size={16}
                         className={`mt-0.5 shrink-0 ${highlighted ? 'text-[#A9C66A]' : 'text-[#788B4A]'}`}
                       />
-                      <span className={highlighted ? 'text-white/85' : 'text-[#52645D]'}>
+                      <span className={highlighted ? 'text-[#44513a]' : 'text-[#445650]'}>
                         {f}
                       </span>
                     </li>
@@ -184,9 +186,7 @@ export const PremiumPage = () => {
                   disabled={!!loading || isCurrent}
                   onClick={() => handleSubscribe(plan.id)}
                   className={`inline-flex h-12 w-full items-center justify-center rounded-full text-sm font-semibold transition-colors disabled:opacity-60 ${
-                    highlighted
-                      ? 'bg-white text-[#173F35] hover:bg-[#EAF3D7]'
-                      : 'bg-[#173F35] text-white hover:bg-[#225548]'
+                    'bg-[#4f6035] text-white hover:bg-[#3f5029]'
                   }`}
                 >
                   {loading === plan.id

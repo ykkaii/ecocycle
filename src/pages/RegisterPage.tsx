@@ -105,11 +105,13 @@ export const RegisterPage = () => {
   };
 
   const selectClasses =
-    'w-full px-4 py-2.5 rounded-btn border border-[#DDE5D8] bg-white text-dark text-sm focus:border-sage focus:ring-2 focus:ring-sage/20 outline-none transition-all cursor-pointer';
+    'w-full px-4 py-2.5 rounded-btn border border-white/85 bg-white/74 text-dark text-sm backdrop-blur-xl focus:border-sage focus:ring-2 focus:ring-sage/20 outline-none transition-all cursor-pointer shadow-[inset_0_1px_0_rgba(255,255,255,.85)]';
 
   return (
-    <div className="max-w-md mx-auto px-6 py-16">
-      <Card hover={false}>
+    <div className="relative mx-auto max-w-5xl px-6 py-12 md:py-16">
+      <div className="pointer-events-none absolute inset-x-6 bottom-0 top-10 -z-10 overflow-hidden rounded-[36px] bg-[linear-gradient(180deg,rgba(255,255,255,0)_0%,rgba(235,241,221,.55)_48%,rgba(210,226,173,.72)_100%)]"></div>
+      <div className="mx-auto max-w-md">
+      <Card hover={false} className="glass-panel rounded-[32px] border-white/90 p-7 shadow-[0_20px_60px_rgba(37,45,28,.08)]">
         <h1 className="text-3xl font-bold text-dark mb-2 text-center tracking-tight">
           Регистрация
         </h1>
@@ -197,6 +199,7 @@ export const RegisterPage = () => {
           </Link>
         </p>
       </Card>
+      </div>
     </div>
   );
 };

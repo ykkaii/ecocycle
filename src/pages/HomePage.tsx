@@ -3,14 +3,11 @@ import { Link } from 'react-router-dom';
 import {
   motion,
   useReducedMotion,
-  useScroll,
-  useTransform,
 } from 'framer-motion';
 import {
   Wheat,
   Box,
   Factory,
-  Leaf,
   MapPin,
   Sprout,
 } from 'lucide-react';
@@ -55,8 +52,6 @@ const placeholderTones = ['bg-[#E4ECD5]', 'bg-[#E9E2CE]', 'bg-[#DCE7D5]', 'bg-[#
 
 export const HomePage = () => {
   const reduce = useReducedMotion();
-  const { scrollY } = useScroll();
-  const heroY = useTransform(scrollY, [0, 800], [0, reduce ? 0 : 90]);
 
   const [raw, setRaw] = useState<RawMaterial[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
@@ -86,68 +81,57 @@ export const HomePage = () => {
   }, []);
 
   return (
-    <div className="bg-[#F6F7F1]">
-      {/* HERO — как в Figma */}
-      <section className="relative min-h-[780px] overflow-hidden bg-[#EAF3D7] lg:min-h-[860px]">
-        <motion.img
-          style={{ y: heroY }}
-          src="/bg/hero-field.jpg"
-          alt=""
-          className="absolute inset-0 h-[110%] w-full object-cover object-[66%_center]"
-          fetchPriority="high"
-        />
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              'linear-gradient(90deg, rgba(246,247,241,.93) 0%, rgba(246,247,241,.72) 37%, rgba(246,247,241,.10) 70%, rgba(246,247,241,0) 100%)',
-          }}
-        />
-        <div className="relative mx-auto flex min-h-[780px] max-w-[1440px] items-center px-5 pb-20 pt-28 lg:min-h-[860px] lg:px-10">
-          <motion.div
-            initial={reduce ? false : { opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease }}
-            className="max-w-[690px]"
-          >
-            <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-[#173F35]/15 bg-white/70 px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-[#173F35] backdrop-blur-sm">
-              <Leaf size={14} className="text-[#788B4A]" />
-              Циркулярный маркетплейс материалов
+    <div className="ecocycle-home bg-[#F6F7F1]">
+      {/* HERO — точная композиция первого слайда EcoCycle */}
+      <section className="ecocycle-cover relative w-full overflow-hidden bg-white">
+        <div className="relative w-full overflow-hidden bg-white">
+          <div className="relative z-20 w-full px-6 pb-8 pt-[112px] sm:px-10 sm:pt-[124px] lg:px-[5vw] lg:pt-[132px]">
+            <motion.div
+              initial={reduce ? false : { opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.75, ease }}
+            >
+              <h1 className="ecocycle-wordmark select-none text-[clamp(4.2rem,14.4vw,13.2rem)] font-black leading-[0.76] tracking-[-0.095em] text-[#252525]">
+                ЭкоЦикл
+              </h1>
+              <p className="mt-5 max-w-[780px] pl-1 text-[clamp(1rem,2.1vw,1.75rem)] font-semibold leading-[1.05] tracking-[-0.045em] text-[#292929] sm:mt-7 sm:pl-5">
+                Цифровая B2B-платформа<br className="hidden sm:block" /> замкнутого цикла переработки отходов АПК
+              </p>
+              <div className="mt-7 flex flex-wrap gap-4 sm:mt-8 sm:pl-5">
+                <Link to="/catalog/raw" className="ecocycle-hero-cta inline-flex min-h-[64px] items-center gap-3 rounded-full px-8 py-4 text-lg font-bold text-[#293321] sm:min-h-[76px] sm:px-11 sm:text-xl">
+                  Смотреть сырьё <Wheat size={21} />
+                </Link>
+                <Link to="/catalog/products" className="ecocycle-hero-cta ecocycle-hero-cta-secondary inline-flex min-h-[64px] items-center rounded-full px-8 py-4 text-lg font-bold text-[#293321] sm:min-h-[76px] sm:px-11 sm:text-xl">
+                  Каталог продукции
+                </Link>
+              </div>
+            </motion.div>
+          </div>
+          <div className="ecocycle-hero-art relative h-[clamp(390px,48vw,760px)] w-full overflow-hidden">
+            <img
+              src="/bg/meadow-hero.png"
+              alt="Зелёные холмы — природный ландшафт замкнутого цикла"
+              className="absolute inset-0 h-full w-full object-cover object-[center_66%] ecocycle-meadow-image"
+              fetchPriority="high"
+            />
+            <div className="ecocycle-hero-sky absolute inset-x-0 top-0 h-[13%]" />
+            <div className="ecocycle-ring-wrap absolute -right-[8%] top-[54%] z-10 w-[min(34vw,520px)] -translate-y-1/2">
+              <motion.img
+                src="/assets/chrome-ring.png"
+                alt="Вращающееся металлическое кольцо — символ замкнутого цикла"
+                className="ecocycle-orbit-ring block w-full object-contain"
+                animate={reduce ? undefined : { rotate: 360 }}
+                transition={reduce ? undefined : { duration: 34, repeat: Infinity, ease: 'linear' }}
+                style={{ transformOrigin: '50% 50%', transformStyle: 'preserve-3d' }}
+              />
             </div>
-            <h1 className="text-balance text-[48px] font-extrabold leading-[0.94] tracking-[-0.06em] text-[#173F35] sm:text-[64px] lg:text-[84px]">
-              Отходы становятся ресурсом
-            </h1>
-            <p className="mt-7 max-w-[570px] text-lg leading-8 text-[#3F554E]">
-              Связываем побочные продукты АПК с проверенными производителями.
-              Закупайте сырьё, продавайте продукцию и фиксируйте каждый цикл.
-            </p>
-            <div className="mt-9 flex flex-wrap gap-3">
-              <Link to="/catalog/raw">
-                <motion.span
-                  whileHover={reduce ? undefined : { scale: 1.02 }}
-                  whileTap={reduce ? undefined : { scale: 0.98 }}
-                  className="inline-flex h-14 items-center justify-center gap-2 rounded-full bg-[#173F35] px-7 text-sm font-semibold text-white transition-colors hover:bg-[#225548]"
-                >
-                  Смотреть сырьё <Wheat size={17} strokeWidth={1.4} />
-                </motion.span>
-              </Link>
-              <Link to="/add">
-                <motion.span
-                  whileHover={reduce ? undefined : { scale: 1.02 }}
-                  whileTap={reduce ? undefined : { scale: 0.98 }}
-                  className="inline-flex h-14 items-center justify-center gap-2 rounded-full border border-[#173F35]/15 bg-white px-7 text-sm font-semibold text-[#173F35] shadow-[0_8px_24px_rgba(23,63,53,.08)]"
-                >
-                  Разместить отходы
-                </motion.span>
-              </Link>
-            </div>
-
-          </motion.div>
+            <div className="ecocycle-hero-bottom-blend pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[30%]" />
+          </div>
         </div>
       </section>
 
       {/* Активное сырьё — цветные плашки с иконками, без фото */}
-      <section className="bg-[#F6F7F1] px-5 py-20 lg:px-10 lg:py-28">
+      <section className="relative -mt-10 bg-[#F6F7F1] px-5 pb-20 pt-24 lg:px-10 lg:pb-28 lg:pt-32">
         <div className="mx-auto max-w-[1360px]">
           <Reveal>
             <div className="mb-10 flex flex-col justify-between gap-6 md:flex-row md:items-end">
@@ -322,7 +306,7 @@ export const HomePage = () => {
       </section>
 
       {/* Продукция — цветные плашки, без фото */}
-      <section className="bg-[#F6F7F1] px-5 py-20 lg:px-10 lg:py-28">
+      <section className="relative -mt-10 bg-[#F6F7F1] px-5 pb-20 pt-24 lg:px-10 lg:pb-28 lg:pt-32">
         <div className="mx-auto max-w-[1360px]">
           <Reveal>
             <div className="mb-10 flex flex-col justify-between gap-6 md:flex-row md:items-end">

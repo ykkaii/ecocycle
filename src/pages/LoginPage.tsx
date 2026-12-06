@@ -37,8 +37,10 @@ export const LoginPage = () => {
   };
 
   return (
-    <div className="max-w-md mx-auto px-6 py-16">
-      <Card hover={false}>
+    <div className="relative mx-auto max-w-5xl px-6 py-12 md:py-16">
+      <div className="pointer-events-none absolute inset-x-6 bottom-0 top-10 -z-10 overflow-hidden rounded-[36px] bg-[linear-gradient(180deg,rgba(255,255,255,0)_0%,rgba(235,241,221,.55)_48%,rgba(210,226,173,.72)_100%)]"></div>
+      <div className="mx-auto max-w-md">
+      <Card hover={false} className="glass-panel rounded-[32px] border-white/90 p-7 shadow-[0_20px_60px_rgba(37,45,28,.08)]">
         <h1 className="text-3xl font-bold text-dark mb-2 text-center tracking-tight">
           Вход
         </h1>
@@ -84,6 +86,7 @@ export const LoginPage = () => {
           </Link>
         </p>
       </Card>
+      </div>
     </div>
   );
 };

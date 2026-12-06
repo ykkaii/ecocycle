@@ -296,8 +296,9 @@ export const ProfilePage = () => {
 
   return (
     <div className="min-h-screen bg-[#F6F7F1]">
-      <div className="border-b border-[#DDE5D8] bg-[#EAF3D7]/70">
-        <div className="mx-auto max-w-[1360px] px-5 py-12 lg:px-10 flex flex-wrap items-end justify-between gap-4">
+      <div className="border-b border-[#DDE5D8]/50 bg-transparent">
+        <div className="mx-auto max-w-[1360px] px-5 py-8 lg:px-10">
+          <div className="glass-panel flex flex-wrap items-end justify-between gap-4 rounded-[28px] px-6 py-6">
           <div>
             <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-[#788B4A]">
               Рабочее пространство
@@ -309,11 +310,12 @@ export const ProfilePage = () => {
           <Button variant="outline" size="sm" onClick={handleSignOut}>
             Выйти
           </Button>
+          </div>
         </div>
       </div>
 
       <div className="mx-auto max-w-[1360px] px-5 py-10 lg:px-10">
-      <div className="flex flex-wrap gap-2 mb-6">
+      <div className="mb-6 flex flex-wrap gap-2">
         <Link to="/orders">
           <Button variant="outline" size="sm">Мои заказы</Button>
         </Link>
@@ -514,7 +516,7 @@ export const ProfilePage = () => {
                   value={form.about}
                   onChange={(e) => setForm({ ...form, about: e.target.value })}
                   rows={4}
-                  className="w-full rounded-xl border border-[#DDE5D8] bg-white px-4 py-3 text-sm text-[#173F35] outline-none transition focus:border-[#788B4A] focus:ring-2 focus:ring-[#788B4A]/20"
+                  className="w-full rounded-xl border border-white/85 bg-white/74 px-4 py-3 text-sm text-[#173F35] outline-none backdrop-blur-xl transition focus:border-[#788B4A] focus:ring-2 focus:ring-[#788B4A]/20"
                   placeholder={fieldHints.about}
                 />
               </div>

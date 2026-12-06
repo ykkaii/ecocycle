@@ -14,7 +14,7 @@ export const Input = ({ label, className = '', ...props }: InputProps) => {
       )}
       <input
         className={`
-          w-full px-4 py-2.5 rounded-btn border border-line bg-white text-dark
+          w-full px-4 py-2.5 rounded-btn border border-white/85 bg-white/74 text-dark backdrop-blur-xl shadow-[inset_0_1px_0_rgba(255,255,255,.85)]
           placeholder:text-muted
           focus:border-sage focus:ring-2 focus:ring-sage/20 outline-none
           transition-all
