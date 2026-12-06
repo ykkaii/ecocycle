@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { ArrowLeft, MapPin, Package, Calendar, ShoppingCart, Mail, Star } from 'lucide-react';
+import { ArrowLeft, MapPin, Package, Calendar, ShoppingCart, Mail } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { Badge } from '../components/ui/Badge';

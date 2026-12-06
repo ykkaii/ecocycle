@@ -116,13 +116,11 @@ export const HomePage = () => {
             />
             <div className="ecocycle-hero-sky absolute inset-x-0 top-0 h-[13%]" />
             <div className="ecocycle-ring-wrap absolute -right-[8%] top-[54%] z-10 w-[min(34vw,520px)] -translate-y-1/2">
-              <motion.img
+              <img
                 src="/assets/chrome-ring.png"
-                alt="Вращающееся металлическое кольцо — символ замкнутого цикла"
+                alt="Металлическое кольцо — символ замкнутого цикла"
                 className="ecocycle-orbit-ring block w-full object-contain"
-                animate={reduce ? undefined : { rotate: 360 }}
-                transition={reduce ? undefined : { duration: 34, repeat: Infinity, ease: 'linear' }}
-                style={{ transformOrigin: '50% 50%', transformStyle: 'preserve-3d' }}
+                style={{ transformOrigin: '50% 50%' }}
               />
             </div>
             <div className="ecocycle-hero-bottom-blend pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[30%]" />
