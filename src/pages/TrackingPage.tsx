@@ -68,18 +68,12 @@ export const TrackingPage = () => {
 
   if (!orderId && !order && myOrders.length !== 1) {
     return (
-      <div className="min-h-screen bg-[#F6F7F1]">
-        <div className="border-b border-[#DDE5D8] bg-[#EAF3D7]/70">
-          <div className="mx-auto max-w-[1100px] px-5 py-12 lg:px-10">
-            <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-[#788B4A]">
-              Логистика
-            </p>
-            <h1 className="text-4xl font-bold tracking-[-0.04em] text-[#173F35]">
-              Мои доставки
-            </h1>
-            <p className="mt-3 text-sm text-[#52645D]">
-              Выберите заказ, чтобы увидеть статус и историю перемещений.
-            </p>
+      <div className="ecocycle-delivery min-h-screen bg-[#F6F7F1]">
+        <div className="mx-auto max-w-[1100px] px-5 pt-7 lg:px-10 lg:pt-8">
+          <div className="glass-panel rounded-[30px] border border-white/90 px-5 py-6 shadow-[0_18px_48px_rgba(42,57,34,.06)] sm:px-7 sm:py-7">
+            <p className="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-[#788B4A]">Логистика</p>
+            <h1 className="max-w-3xl text-balance text-4xl font-bold leading-[1.05] tracking-[-0.045em] text-[#173F35] md:text-[2.6rem]">Мои доставки</h1>
+            <p className="mt-3 max-w-2xl text-sm leading-6 text-[#52645D] md:text-[15px]">Выберите заказ, чтобы увидеть статус и историю перемещений.</p>
           </div>
         </div>
         <div className="mx-auto max-w-[1100px] px-5 py-10 lg:px-10">
@@ -144,8 +138,13 @@ export const TrackingPage = () => {
   if (!order) return null;
 
   return (
-    <div className="min-h-screen bg-[#F6F7F1]">
-      <div className="mx-auto max-w-[1100px] px-5 py-10 lg:px-10">
+    <div className="ecocycle-delivery min-h-screen bg-[#F6F7F1]">
+      <div className="mx-auto max-w-[1100px] px-5 pt-7 lg:px-10 lg:pt-8">
+        <div className="glass-panel mb-7 rounded-[30px] border border-white/90 px-5 py-6 shadow-[0_18px_48px_rgba(42,57,34,.06)] sm:px-7 sm:py-7">
+          <p className="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-[#788B4A]">Логистика · заказ {order.id.slice(0, 8)}</p>
+          <h1 className="text-balance text-3xl font-bold leading-[1.05] tracking-[-0.045em] text-[#173F35] sm:text-4xl">Отслеживание доставки</h1>
+          <p className="mt-3 text-sm text-[#52645D]">{order.itemTitle} · {order.quantity} {order.unitLabel} · {formatPrice(order.subtotal)}</p>
+        </div>
         <Link
           to="/tracking"
           className="mb-8 inline-flex items-center gap-2 text-sm font-semibold text-[#52645D] hover:text-[#788B4A]"
@@ -154,7 +153,7 @@ export const TrackingPage = () => {
         </Link>
 
         <div className="overflow-hidden rounded-[32px] border border-[#DDE5D8] bg-white shadow-[0_20px_60px_rgba(23,63,53,.07)]">
-          <div className="flex flex-col justify-between gap-5 bg-[#173F35] p-7 text-white md:flex-row md:items-center md:p-10">
+          <div className="flex flex-col justify-between gap-5 bg-[linear-gradient(135deg,#EEF3E4_0%,#DCE8C7_100%)] p-7 text-[#2F3B24] md:flex-row md:items-center md:p-10">
             <div>
               <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#A9C66A]">
                 Заказ {order.id.slice(0, 8)}
@@ -162,12 +161,12 @@ export const TrackingPage = () => {
               <h1 className="mt-3 text-3xl font-bold tracking-[-0.04em]">
                 {order.itemTitle}
               </h1>
-              <p className="mt-2 text-sm text-white/60">
+              <p className="mt-2 text-sm text-[#526149]">
                 {order.quantity} {order.unitLabel} · {formatPrice(order.subtotal)}
               </p>
             </div>
-            <div className="rounded-2xl bg-white/10 px-5 py-4">
-              <p className="text-xs text-white/55">Статус</p>
+            <div className="rounded-2xl border border-white/90 bg-white/75 px-5 py-4 shadow-sm">
+              <p className="text-xs text-[#65756F]">Статус</p>
               <p className="mt-1 text-lg font-bold">
                 {ORDER_STATUS_LABELS[order.status]}
               </p>
@@ -181,7 +180,7 @@ export const TrackingPage = () => {
               </p>
               <ol className="space-y-0">
                 {events.map((ev, i) => {
-                  const done = idx < 0 ? i === 0 : i <= Math.min(idx + 2, events.length - 1);
+                  const done = i <= idx;
                   return (
                     <li key={i} className="relative flex min-h-20 gap-4">
                       <div className="flex flex-col items-center">
@@ -202,7 +201,7 @@ export const TrackingPage = () => {
                       </div>
                       <div>
                         <p
-                          className={`font-bold ${done ? 'text-[#173F35]' : 'text-[#89958F]'}`}
+                          className={`font-bold ${done ? 'text-[#173F35]' : 'text-[#8A958B]'}`}
                         >
                           {ev.title}
                         </p>
@@ -215,7 +214,7 @@ export const TrackingPage = () => {
                               <span className="mx-1">·</span>
                             </>
                           )}
-                          {ev.at ? new Date(ev.at).toLocaleString('ru-RU') : ''}
+                          {ev.at ? new Date(ev.at).toLocaleString('ru-RU') : 'Ожидается'}
                         </p>
                       </div>
                     </li>

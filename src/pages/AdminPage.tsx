@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Navigate } from 'react-router-dom';
-import { Wallet, ShoppingBag, CreditCard, CheckCircle2, Trash2, Search, RefreshCw, LayoutDashboard, Users, Package, Boxes, History, List, MessageSquare } from 'lucide-react';
+import { Wallet, ShoppingBag, CreditCard, CheckCircle2, Trash2, Search, RefreshCw, LayoutDashboard, Users, Package, Boxes, History, List } from 'lucide-react';
 import { Badge } from '../components/ui/Badge';
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../lib/supabase';
@@ -11,7 +11,7 @@ import { ROLE_LABELS } from '../lib/roles';
 import type { UserRole } from '../types';
 import { PRODUCT_CATEGORIES, RAW_MATERIAL_TYPES } from '../utils/constants';
 type Row = Record<string, any>;
-const tables = ['profiles','raw_materials','products','recycling_requests','recycling_points','moderation_history','platform_categories','platform_feedback'] as const;
+const tables = ['profiles','raw_materials','products','recycling_requests','recycling_points','moderation_history','platform_categories'] as const;
 export const AdminPage = () => {
  const {profile, user, loading} = useAuth();
  const [finance,setFinance] = useState(getPlatformFinanceSummary);
@@ -54,7 +54,7 @@ export const AdminPage = () => {
  const matches=(r:Row)=>[r.title,r.name,r.email,r.company,r.location,r.type,r.category,r.body,r.id].some(v=>String(v??'').toLowerCase().includes(search.trim().toLowerCase()));
  const listingTable=tab==='raw'?'raw_materials':'products';
  const statusNames:Record<string,string>={approved:'Опубликовано',pending:'На модерации',rejected:'Отклонено',hidden:'Скрыто',deleted:'Удалено'};
- const sections=[['analytics','Обзор',LayoutDashboard],['raw','Сырьё',Boxes],['products','Продукция',Package],['users','Пользователи',Users],['history','История',History],['categories','Справочники',List],['feedback','Отзывы и жалобы',MessageSquare]] as const;
+ const sections=[['analytics','Обзор',LayoutDashboard],['raw','Сырьё',Boxes],['products','Продукция',Package],['users','Пользователи',Users],['history','История',History],['categories','Справочники',List]] as const;
  const btn='px-3 py-2 rounded-lg border border-[#DDE5D8] bg-white hover:bg-[#EAF3D7] text-sm';
  if(loading) return <p className="p-8">Загрузка...</p>;
  if(!user) return <Navigate to="/login" replace/>;
@@ -63,7 +63,7 @@ export const AdminPage = () => {
  <div className="grid gap-5 lg:grid-cols-[220px_minmax(0,1fr)]"><aside><nav className="flex lg:flex-col flex-wrap gap-2 admin-glass rounded-2xl border p-3 lg:sticky lg:top-24">{sections.map(([id,label,Icon])=><button key={id} className={'flex items-center gap-2 px-3 py-3 rounded-xl text-sm text-left '+(tab===id?'bg-[#173F35] text-white':'hover:bg-[#EAF3D7] text-[#173F35]')} onClick={()=>{setTab(id);setSearch('');setStatusFilter('all');}}><Icon size={18}/>{label}{(id==='raw'||id==='products')&&<span className="ml-auto text-xs">{data(id==='raw'?'raw_materials':'products').length}</span>}</button>)}</nav></aside><div className="min-w-0 space-y-4">
  {error&&<div role="alert" className="rounded-xl bg-red-50 border border-red-200 p-3 text-red-800 break-words">{error}</div>}{notice&&<div role="status" className="rounded-xl bg-green-50 p-3 text-green-800">{notice}</div>}
  {loadingData&&<p role="status" className="text-sm text-[#65756F]">Обновляем данные из Supabase…</p>}
- {['raw','products','users','feedback'].includes(tab)&&<div className="admin-glass flex flex-wrap gap-2 items-center rounded-xl border p-3"><Search size={18}/><input aria-label="Поиск" className="flex-1 min-w-[150px] p-2 outline-none" placeholder="Поиск по названию, имени или ID" value={search} onChange={e=>setSearch(e.target.value)}/>{['raw','products'].includes(tab)&&<select className={btn} value={statusFilter} onChange={e=>setStatusFilter(e.target.value)}><option value="all">Все статусы</option>{Object.entries(statusNames).filter(([k])=>k!=='deleted').map(([k,v])=><option key={k} value={k}>{v}</option>)}</select>}</div>}
+ {['raw','products','users'].includes(tab)&&<div className="admin-glass flex flex-wrap gap-2 items-center rounded-xl border p-3"><Search size={18}/><input aria-label="Поиск" className="flex-1 min-w-[150px] p-2 outline-none" placeholder="Поиск по названию, имени или ID" value={search} onChange={e=>setSearch(e.target.value)}/>{['raw','products'].includes(tab)&&<select className={btn} value={statusFilter} onChange={e=>setStatusFilter(e.target.value)}><option value="all">Все статусы</option>{Object.entries(statusNames).filter(([k])=>k!=='deleted').map(([k,v])=><option key={k} value={k}>{v}</option>)}</select>}</div>}
  {tab==='analytics'&&<>
       {/* Финансы платформы — демонстрационные данные localStorage */}
       <section className="admin-glass mb-6 rounded-[24px] border p-4 md:mb-8 md:p-6">
@@ -105,6 +105,6 @@ export const AdminPage = () => {
  {tab==='users'&&data('profiles').filter(matches).map(r=><div key={r.id} className="admin-glass border p-3 rounded-xl flex flex-wrap items-center gap-3"><strong>{r.name}</strong><span>{r.email}</span><select className={btn} disabled={busy||loadingData||r.id===user.id} value={r.role==='logistics'?'':r.role} onChange={e=>change('profiles',r.id,{role:e.target.value as UserRole})}>{r.role==='logistics'&&<option value="" disabled>Требуется миграция</option>}{Object.entries(ROLE_LABELS).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select><button disabled={busy||loadingData||r.id===user.id} className={btn} onClick={()=>change('profiles',r.id,{blocked:!r.blocked})}>{r.blocked?'Разблокировать':'Заблокировать'}</button></div>)}
  {tab==='history'&&data('moderation_history').map(r=><p key={r.id} className="admin-glass p-3 rounded-xl border">{new Date(r.created_at).toLocaleString('ru-RU')} · {r.target_table==='raw_materials'?'Сырьё':'Продукция'} · {r.target_id} · {statusNames[r.status]??r.status} {r.reason?`· ${r.reason}`:''}</p>)}
  {tab==='categories'&&<section className="space-y-2"><select className={btn} value={categoryKind} onChange={e=>setCategoryKind(e.target.value)}><option value="raw">Сырьё</option><option value="product">Продукция</option></select><input className="border p-2 rounded-lg" value={category} placeholder="Код существующей категории" onChange={e=>setCategory(e.target.value)}/><button className={btn} onClick={async()=>{const {error:e}=await supabase.from('platform_categories').upsert({id:categoryKind+':'+category,kind:categoryKind,code:category,label:category,active:true});if(e)setError(e.message);else{setCategory('');load();}}}>Добавить в справочник</button>{data('platform_categories').map(r=><p key={r.id}>{r.label} · {r.kind} <button className={btn} onClick={()=>change('platform_categories',r.id,{active:!r.active})}>{r.active?'Отключить':'Включить'}</button></p>)}</section>}
- {tab==='feedback'&&data('platform_feedback').filter(matches).map(r=><div key={r.id} className="admin-glass p-3 rounded-xl border">{r.kind} · {r.rating??''} · {r.body} · {r.created_at}</div>)}
+
  </div></div>{deleteTarget&&<div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4" role="presentation"><section role="dialog" aria-modal="true" aria-labelledby="delete-title" className="bg-white rounded-2xl p-6 max-w-md w-full shadow-xl"><h2 id="delete-title" className="text-xl font-bold">Удалить объявление?</h2><p className="my-4">«{deleteTarget.row.title}» будет удалено из каталога. Отменить удаление нельзя.</p><div className="flex justify-end gap-2"><button disabled={busy} className={btn} onClick={()=>setDeleteTarget(null)}>Отмена</button><button disabled={busy} className="bg-red-700 text-white rounded-lg px-4 py-2" onClick={remove}>{busy?'Удаляем…':'Удалить'}</button></div>{error&&<p role="alert" className="text-red-700 mt-3">{error}</p>}</section></div>}</main>;
 };

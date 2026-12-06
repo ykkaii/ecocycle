@@ -83,7 +83,7 @@ export const Header = () => {
               {(canSellRaw(profile?.role) || canSellProducts(profile?.role)) && (
                 <Link
                   to="/add"
-                  className="inline-flex h-11 items-center gap-2 rounded-full bg-[#173F35] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#225548]"
+                  className="inline-flex h-11 items-center gap-2 rounded-full border border-[#43522D] bg-[#4F6035] px-5 text-sm font-bold text-white shadow-[0_8px_22px_rgba(54,69,34,.20)] transition-colors hover:bg-[#3F5029]"
                 >
                   <Plus size={17} />
                   Разместить
@@ -116,7 +116,7 @@ export const Header = () => {
               </Link>
               <Link
                 to="/add"
-                className="inline-flex h-11 items-center gap-2 rounded-full bg-[#173F35] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#225548]"
+                className="inline-flex h-11 items-center gap-2 rounded-full border border-[#43522D] bg-[#4F6035] px-5 text-sm font-bold text-white shadow-[0_8px_22px_rgba(54,69,34,.20)] transition-colors hover:bg-[#3F5029]"
               >
                 <Plus size={17} />
                 Разместить
@@ -160,7 +160,7 @@ export const Header = () => {
                 <Link
                   to="/add"
                   onClick={closeMenu}
-                  className="mt-2 inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#173F35] text-sm font-semibold text-white"
+                  className="mt-2 inline-flex h-12 items-center justify-center gap-2 rounded-full border border-[#43522D] bg-[#4F6035] text-sm font-bold text-white shadow-[0_8px_22px_rgba(54,69,34,.20)]"
                 >
                   <Plus size={17} /> Разместить
                 </Link>
@@ -184,7 +184,7 @@ export const Header = () => {
                 <Link
                   to="/add"
                   onClick={closeMenu}
-                  className="mt-2 inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#173F35] text-sm font-semibold text-white"
+                  className="mt-2 inline-flex h-12 items-center justify-center gap-2 rounded-full border border-[#43522D] bg-[#4F6035] text-sm font-bold text-white shadow-[0_8px_22px_rgba(54,69,34,.20)]"
                 >
                   <Plus size={17} /> Разместить
                 </Link>

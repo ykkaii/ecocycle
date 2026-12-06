@@ -118,7 +118,7 @@ export const RecyclingPage = () => {
   };
 
   const selectClasses =
-    'w-full px-4 py-2.5 rounded-btn border border-[#DDE5D8] bg-white text-[#173F35] text-sm focus:border-sage focus:ring-2 focus:ring-sage/20 outline-none transition-all cursor-pointer';
+    'eco-form-control w-full min-w-0 cursor-pointer';
 
   return (
     <div className="bg-[#F6F7F1]">
@@ -287,7 +287,7 @@ export const RecyclingPage = () => {
             </div>
           </Card>
         ) : profile?.role === 'admin' ? <Card hover={false}>Администратор просматривает сеть без оформления заявок.</Card> : (
-          <Card hover={false}>
+          <Card hover={false} className="!rounded-[28px] !border !border-[#DDE5D8] !bg-white/85 !p-4 shadow-[0_18px_50px_rgba(46,57,35,.07)] backdrop-blur-xl sm:!p-6 md:!p-7">
             {success && (
               <div className="bg-sage-light text-sage-dark text-sm rounded-btn px-4 py-3 mb-5 flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4" strokeWidth={2} />
@@ -301,13 +301,11 @@ export const RecyclingPage = () => {
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} className="eco-recycling-request-form grid min-w-0 grid-cols-1 gap-3 sm:gap-4">
               {/* Тип: сырьё / продукция */}
-              <div>
-                <label className="block text-sm font-medium text-[#173F35] mb-1.5">
-                  Что сдаёте
-                </label>
-                <div className="flex gap-2 p-1 bg-cream rounded-btn">
+              <div className="eco-form-field min-w-0">
+                <label className="eco-form-label">Что сдаёте</label>
+                <div className="grid grid-cols-2 gap-2 rounded-xl border border-[#E1E8DA] bg-[#F4F7EF] p-1.5">
                   <button
                     type="button"
                     onClick={() => setForm({ ...form, sourceKind: 'product' })}
@@ -333,10 +331,8 @@ export const RecyclingPage = () => {
                 </div>
               </div>
 
-              <div>
-                <label className="block text-sm font-medium text-[#173F35] mb-1.5">
-                  Пункт приёма
-                </label>
+              <div className="eco-form-field min-w-0">
+                <label className="eco-form-label">Пункт приёма</label>
                 <select
                   className={selectClasses}
                   value={form.pointId}
@@ -353,10 +349,8 @@ export const RecyclingPage = () => {
               </div>
 
               {form.sourceKind === 'product' ? (
-                <div>
-                  <label className="block text-sm font-medium text-[#173F35] mb-1.5">
-                    Категория продукции
-                  </label>
+                <div className="eco-form-field min-w-0">
+                  <label className="eco-form-label">Категория продукции</label>
                   <select
                     className={selectClasses}
                     value={form.category}
@@ -372,10 +366,8 @@ export const RecyclingPage = () => {
                   </select>
                 </div>
               ) : (
-                <div>
-                  <label className="block text-sm font-medium text-[#173F35] mb-1.5">
-                    Тип сырья
-                  </label>
+                <div className="eco-form-field min-w-0">
+                  <label className="eco-form-label">Тип сырья</label>
                   <select
                     className={selectClasses}
                     value={form.rawType}
@@ -405,12 +397,10 @@ export const RecyclingPage = () => {
                 min={0}
               />
 
-              <div>
-                <label className="block text-sm font-medium text-[#173F35] mb-1.5">
-                  Комментарий (необязательно)
-                </label>
+              <div className="eco-form-field min-w-0">
+                <label className="eco-form-label">Комментарий (необязательно)</label>
                 <textarea
-                  className="w-full px-4 py-2.5 rounded-btn border border-[#DDE5D8] bg-white text-[#173F35] text-sm focus:border-sage focus:ring-2 focus:ring-sage/20 outline-none transition-all"
+                  className="eco-form-control eco-form-textarea"
                   rows={3}
                   placeholder="Например: посуда после мероприятия, требуется самовывоз"
                   value={form.comment}

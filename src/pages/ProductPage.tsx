@@ -7,13 +7,10 @@ import { Badge } from '../components/ui/Badge';
 import { RatingStars, demoRatingFromId } from '../components/ui/RatingStars';
 import { DemoCheckout } from '../components/features/DemoCheckout';
 import { fetchRawMaterialById, fetchProductById } from '../lib/api';
-import { getReviewsForItem } from '../data/reviews';
 import { formatPricePer, formatVolume, formatMonths, formatPrice } from '../utils/format';
-import type { RawMaterial, Product, Review } from '../types';
+import type { RawMaterial, Product } from '../types';
 import { useAuth } from '../context/AuthContext';
 
-import { supabase } from '../lib/supabase';
-import { getMyOrders } from '../lib/orders';
 
 const contactSeller = (email: string | null | undefined, subject: string) => {
   if (!email) {
@@ -29,64 +26,6 @@ const contactSeller = (email: string | null | undefined, subject: string) => {
   window.location.href = `mailto:${email}?subject=${mailSubject}&body=${mailBody}`;
 };
 
-const FeedbackForm = ({itemId}:{itemId:string})=>{const {user,profile}=useAuth();const [body,setBody]=useState('');const [rating,setRating]=useState('5');const [kind,setKind]=useState('complaint');const [message,setMessage]=useState('');const [reviews,setReviews]=useState<any[]>([]);const load=async()=>{const {data}=await supabase.from('platform_feedback').select('id,rating,body,created_at').eq('item_id',itemId).eq('kind','review');setReviews(data??[]);};useEffect(()=>{void load();},[itemId]);const canReview=!!user&&profile?.role==='buyer'&&getMyOrders(user.id).some(o=>o.itemId===itemId&&o.status==='delivered');return <section className="mt-5 space-y-3">{reviews.map(r=><p key={r.id} className="border rounded-lg p-3">{r.rating}/5 · {r.body}</p>)}{user&&profile?.role!=='admin'&&<form className="space-y-2" onSubmit={async e=>{e.preventDefault();const {error}=await supabase.from('platform_feedback').insert({item_id:itemId,kind,rating:kind==='review'?Number(rating):null,body});setMessage(error?error.message:'Отправлено');if(!error){setBody('');void load();}}}><select className="border rounded p-2" value={kind} onChange={e=>setKind(e.target.value)}><option value="complaint">Жалоба</option>{canReview&&<option value="review">Отзыв</option>}</select>{kind==='review'&&<select value={rating} onChange={e=>setRating(e.target.value)}>{[1,2,3,4,5].map(n=><option key={n}>{n}</option>)}</select>}<textarea required className="block border rounded p-2 w-full" value={body} onChange={e=>setBody(e.target.value)} placeholder="Ваш текст"/><Button type="submit">Отправить</Button><p>{message}</p></form>}</section>;};
-
-const ReviewsBlock = ({ itemId }: { itemId: string }) => {
-  const reviews: Review[] = getReviewsForItem(itemId);
-  const fallback = demoRatingFromId(itemId);
-
-  if (reviews.length === 0) {
-    return (
-      <section className="mt-12 pt-10 border-t border-[#DDE5D8]">
-        <h2 className="text-xl font-bold text-dark mb-2">Отзывы</h2>
-        <p className="text-sm text-muted mb-3">
-          Пока нет текстовых отзывов. Средняя оценка (демо): {fallback.rating} ·{' '}
-          {fallback.reviewCount} оценок
-        </p>
-        <RatingStars rating={fallback.rating} reviewCount={fallback.reviewCount} size="md" />
-      </section>
-    );
-  }
-
-  const avg =
-    Math.round((reviews.reduce((s, r) => s + r.rating, 0) / reviews.length) * 10) / 10;
-
-  return (
-    <section className="mt-12 pt-10 border-t border-[#DDE5D8]">
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-        <h2 className="text-xl font-bold text-dark">Отзывы</h2>
-        <RatingStars rating={avg} reviewCount={reviews.length} size="md" />
-      </div>
-      <div className="space-y-4">
-        {reviews.map((r) => (
-          <div
-            key={r.id}
-            className="bg-[#F6F7F1]/60 border border-[#DDE5D8] rounded-[28px] p-4 md:p-5"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-              <span className="font-semibold text-dark text-sm">{r.authorName}</span>
-              <span className="text-xs text-muted">
-                {new Date(r.createdAt).toLocaleDateString('ru-RU')}
-              </span>
-            </div>
-            <div className="flex items-center gap-0.5 mb-2">
-              {[1, 2, 3, 4, 5].map((n) => (
-                <Star
-                  key={n}
-                  className={`w-3.5 h-3.5 ${
-                    n <= r.rating ? 'text-amber-400 fill-amber-400' : 'text-line'
-                  }`}
-                  strokeWidth={1.5}
-                />
-              ))}
-            </div>
-            <p className="text-sm text-text leading-relaxed">{r.comment}</p>
-          </div>
-        ))}
-      </div>
-    </section>
-  );
-};
 
 export const ProductPage = () => {
   const { profile } = useAuth();
@@ -223,7 +162,7 @@ export const ProductPage = () => {
           </div>
         </div>
 
-        <ReviewsBlock itemId={rawItem.id} /><FeedbackForm itemId={rawItem.id}/>
+        
 
         {checkoutOpen && (
           <DemoCheckout
@@ -338,7 +277,7 @@ export const ProductPage = () => {
         </div>
       </div>
 
-      <ReviewsBlock itemId={productItem.id} /><FeedbackForm itemId={productItem.id}/>
+      
 
       {checkoutOpen && (
         <DemoCheckout

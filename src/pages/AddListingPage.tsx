@@ -77,30 +77,32 @@ export const AddListingPage = () => {
   const initialKind = allowRaw ? 'raw' : 'product';
 
   return (
-    <div className="min-h-screen bg-[#F6F7F1]">
-      <div className="border-b border-[#DDE5D8] bg-[#EAF3D7]/70">
-        <div className="mx-auto max-w-[1360px] px-5 py-12 lg:px-10">
-          <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-[#788B4A]">
-            Новая запись
-          </p>
-          <h1 className="text-4xl font-bold tracking-[-0.04em] text-[#173F35]">
-            Добавить объявление
-          </h1>
-          <p className="mt-3 text-sm text-[#52645D]">
-            {ROLE_LABELS[role || 'buyer']}: {count} из {limit >= 9999 ? '∞' : limit}{' '}
-            объявлений
-            {allowRaw && allowProd
-              ? ' · можно сырьё и продукцию'
-              : allowRaw
-                ? ' · только сырьё'
-                : ' · только продукция'}
-          </p>
+    <div className="min-h-screen bg-transparent">
+      <section className="border-b border-[#DDE5D8]/50 bg-transparent">
+        <div className="mx-auto max-w-[1360px] px-5 py-6 sm:py-8 lg:px-10">
+          <div className="glass-panel rounded-[28px] px-5 py-6 sm:px-7 md:px-9 md:py-8">
+            <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-[#788B4A]">
+              Новая запись
+            </p>
+            <h1 className="text-3xl font-bold tracking-[-0.04em] text-[#303A26] sm:text-4xl md:text-[2.6rem]">
+              Добавить объявление
+            </h1>
+            <p className="mt-3 max-w-2xl text-sm leading-6 text-[#65756F] sm:text-[15px]">
+              {ROLE_LABELS[role || 'buyer']}: {count} из {limit >= 9999 ? '∞' : limit}{' '}
+              объявлений
+              {allowRaw && allowProd
+                ? ' · можно сырьё и продукцию'
+                : allowRaw
+                  ? ' · только сырьё'
+                  : ' · только продукцию'}
+            </p>
+          </div>
         </div>
-      </div>
+      </section>
 
-      <div className="mx-auto max-w-[900px] px-5 py-10 lg:px-10">
+      <div className="mx-auto w-full max-w-[1440px] min-w-0 px-4 py-6 sm:px-6 sm:py-9 lg:px-10 2xl:px-12">
         {blocked ? (
-          <div className="rounded-[28px] border border-[#DDE5D8] bg-white p-6 text-center">
+          <div className="glass-panel rounded-[28px] p-5 text-center sm:p-7">
             <p className="mb-2 font-semibold text-[#173F35]">
               Лимит объявлений исчерпан
             </p>

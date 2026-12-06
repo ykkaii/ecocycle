@@ -140,13 +140,13 @@ export const ListingForm = ({
   };
 
   const selectClasses =
-    'w-full px-4 py-2.5 rounded-btn border border-line bg-white text-dark text-sm focus:border-sage focus:ring-2 focus:ring-sage/20 outline-none transition-all cursor-pointer';
+    'eco-form-control w-full min-w-0 cursor-pointer';
 
   return (
-    <Card hover={false}>
+    <Card hover={false} className="!mx-auto !w-full !max-w-none !rounded-[30px] !border !border-[#DDE5D8]/90 !bg-white/85 !p-4 shadow-[0_18px_50px_rgba(46,57,35,.08)] backdrop-blur-xl sm:!p-6 md:!p-8 lg:!p-9">
       {!isEdit ? (
         allowedKinds.raw && allowedKinds.product ? (
-        <div className="flex gap-2 mb-6 p-1 bg-cream rounded-btn">
+        <div className="mb-6 grid grid-cols-2 gap-2 rounded-2xl border border-[#DDE5D8]/80 bg-[#EEF2E5]/80 p-1.5">
           <button
             type="button"
             onClick={() => setKind('raw')}
@@ -188,7 +188,7 @@ export const ListingForm = ({
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="eco-listing-form min-w-0 space-y-4 md:space-y-5">
         <Input
           label="Название"
           placeholder={kind === 'raw' ? 'Рисовая солома, тюки' : 'Кассета для рассады'}
@@ -197,11 +197,11 @@ export const ListingForm = ({
           required
         />
 
-        <div>
-          <label className="block text-sm font-medium text-dark mb-1.5">Описание</label>
+        <div className="eco-form-field min-w-0">
+          <label className="eco-form-label">Описание</label>
           <textarea
-            className="w-full px-4 py-2.5 rounded-btn border border-line bg-white text-dark text-sm focus:border-sage focus:ring-2 focus:ring-sage/20 outline-none transition-all"
-            rows={3}
+            className="eco-form-control eco-form-textarea" 
+            rows={4}
             placeholder="Расскажите подробнее о сырье или продукции"
             value={form.description}
             onChange={(e) => setForm({ ...form, description: e.target.value })}
@@ -209,42 +209,42 @@ export const ListingForm = ({
           />
         </div>
 
-        <div className="space-y-2">
-          <label className="block text-sm font-medium text-dark mb-1.5">
-            Фото (необязательно)
-          </label>
-          {(preview || form.imageUrl) && (
-            <div className="overflow-hidden rounded-xl border border-line bg-cream">
-              <img
-                src={preview || form.imageUrl}
-                alt="Превью"
-                className="h-40 w-full object-cover"
-              />
-            </div>
-          )}
-          <input
-            type="file"
-            accept="image/jpeg,image/png,image/webp,image/gif"
-            className="block w-full text-sm text-muted file:mr-3 file:rounded-full file:border-0 file:bg-pine file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white hover:file:bg-[#225548]"
-            disabled={uploading || loading}
-            onChange={async (e) => {
-              const file = e.target.files?.[0];
-              if (!file || !user) return;
-              setError('');
-              setUploading(true);
-              const localUrl = URL.createObjectURL(file);
-              setPreview(localUrl);
-              const { url, error: upErr } = await uploadListingImage(file, user.id);
-              setUploading(false);
-              if (upErr || !url) {
-                setError(upErr || 'Не удалось загрузить фото');
-                setPreview(null);
-                return;
-              }
-              setForm((f) => ({ ...f, imageUrl: url }));
-            }}
-          />
-          <p className="text-xs text-muted">JPEG, PNG, WebP до 5 МБ — или укажите ссылку ниже</p>
+        <div className="min-w-0 space-y-3">
+          <div className="eco-form-field min-w-0">
+            <label className="eco-form-label">Фото (необязательно)</label>
+            {(preview || form.imageUrl) && (
+              <div className="mb-2 overflow-hidden rounded-xl border border-line bg-cream">
+                <img
+                  src={preview || form.imageUrl}
+                  alt="Превью"
+                  className="h-40 w-full object-cover"
+                />
+              </div>
+            )}
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/gif"
+              className="eco-form-control eco-file-control block w-full min-w-0 max-w-full text-sm text-[#65756F] file:mr-3 file:rounded-full file:border-0 file:bg-[#4F6035] file:px-4 file:py-2.5 file:text-sm file:font-semibold file:text-white hover:file:bg-[#687846]"
+              disabled={uploading || loading}
+              onChange={async (e) => {
+                const file = e.target.files?.[0];
+                if (!file || !user) return;
+                setError('');
+                setUploading(true);
+                const localUrl = URL.createObjectURL(file);
+                setPreview(localUrl);
+                const { url, error: upErr } = await uploadListingImage(file, user.id);
+                setUploading(false);
+                if (upErr || !url) {
+                  setError(upErr || 'Не удалось загрузить фото');
+                  setPreview(null);
+                  return;
+                }
+                setForm((f) => ({ ...f, imageUrl: url }));
+              }}
+            />
+          </div>
+          <p className="px-1 text-xs text-muted">JPEG, PNG, WebP до 5 МБ — или укажите ссылку ниже</p>
           <Input
             label="Ссылка на фото"
             type="url"
@@ -256,7 +256,7 @@ export const ListingForm = ({
             }}
           />
           {uploading && (
-            <p className="text-xs text-olive">Загрузка на сервер…</p>
+            <p className="px-1 text-xs text-olive">Загрузка на сервер…</p>
           )}
         </div>
 
@@ -287,10 +287,8 @@ export const ListingForm = ({
               onChange={(e) => setForm({ ...form, location: e.target.value })}
               required
             />
-            <div>
-              <label className="block text-sm font-medium text-dark mb-1.5">
-                Тип сырья
-              </label>
+            <div className="eco-form-field min-w-0">
+              <label className="eco-form-label">Тип сырья</label>
               <select
                 className={selectClasses}
                 value={form.type}
@@ -320,10 +318,8 @@ export const ListingForm = ({
               onChange={(e) => setForm({ ...form, unit: e.target.value })}
               required
             />
-            <div>
-              <label className="block text-sm font-medium text-dark mb-1.5">
-                Категория
-              </label>
+            <div className="eco-form-field min-w-0">
+              <label className="eco-form-label">Категория</label>
               <select
                 className={selectClasses}
                 value={form.category}
@@ -353,7 +349,7 @@ export const ListingForm = ({
           </>
         )}
 
-        <Button type="submit" fullWidth disabled={loading} size="lg">
+        <Button type="submit" fullWidth disabled={loading || uploading} size="lg" className="!min-h-[54px] !bg-[#4F6035] !text-white !border-[#43522D] !font-bold !shadow-[0_12px_28px_rgba(54,69,34,.2)]">
           {loading
             ? isEdit
               ? 'Сохраняем...'

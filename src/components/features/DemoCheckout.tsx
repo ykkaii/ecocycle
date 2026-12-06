@@ -246,11 +246,11 @@ export const DemoCheckout = ({
           {step === 'flow' && order && (
             <>
               {notifFlash && (
-                <div className="mb-4 flex items-start gap-3 bg-sage text-white rounded-btn p-4">
+                <div className="checkout-success-banner mb-4 flex items-start gap-3 rounded-2xl p-4">
                   <Bell className="w-5 h-5 shrink-0 mt-0.5" />
                   <div className="text-sm">
-                    <p className="font-bold mb-0.5">Продавцу отправлено уведомление</p>
-                    <p className="text-white/90 leading-relaxed">
+                    <p className="mb-1 text-base font-extrabold">Продавцу отправлено уведомление</p>
+                    <p className="leading-relaxed">
                       «{sellerName}» получил заказ и {formatPrice(order.sellerPayout)} на
                       счёт. Сборка — только в кабинете продавца.
                     </p>

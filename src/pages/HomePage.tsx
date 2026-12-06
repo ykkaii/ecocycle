@@ -252,7 +252,7 @@ export const HomePage = () => {
               </span>
             </Link>
           </Reveal>
-          <div className="relative min-h-[480px] lg:min-h-[560px]">
+          <div className="cycle-step-stack relative min-h-[480px] lg:min-h-[560px]">
             {[
               {
                 n: '01',
@@ -283,7 +283,7 @@ export const HomePage = () => {
                 viewport={{ once: true }}
                 transition={{ duration: 0.65, delay: index * 0.14, ease }}
                 whileHover={reduce ? undefined : { scale: 1.02, rotate: 0, zIndex: 10 }}
-                className={`absolute w-[min(100%,420px)] rounded-[28px] border border-white bg-[#FDFEFA] p-7 shadow-[0_24px_70px_rgba(23,63,53,.16)] ${step.pos}`}
+                className={`cycle-step-card absolute w-[min(100%,420px)] rounded-[28px] border border-white bg-[#FDFEFA] p-5 shadow-[0_24px_70px_rgba(23,63,53,.16)] sm:p-7 ${step.pos}`}
               >
                 <div className="flex items-start gap-5">
                   <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-[#173F35] text-[#EAF3D7]">
@@ -405,20 +405,17 @@ export const HomePage = () => {
       </section>
 
       {/* CTA */}
-      <section className="bg-[#EAF3D7] px-5 py-16 lg:px-10">
-        <div className="mx-auto flex max-w-[1360px] flex-col items-start justify-between gap-6 md:flex-row md:items-center">
+      <section className="bg-transparent px-5 py-12 lg:px-10 lg:py-16">
+        <div className="glass-panel mx-auto flex max-w-[1360px] flex-col items-start justify-between gap-6 rounded-[32px] border border-white/90 bg-[linear-gradient(115deg,rgba(239,245,226,.92),rgba(255,255,255,.82)_58%,rgba(231,239,216,.88))] px-6 py-8 shadow-[0_20px_56px_rgba(42,57,34,.07)] backdrop-blur-2xl md:flex-row md:items-center md:px-10 md:py-10">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#788B4A]">
-              Запустить цикл
-            </p>
-            <h2 className="mt-3 text-3xl font-bold tracking-[-0.04em] text-[#173F35] md:text-4xl">
+            <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#788B4A]">Запустить цикл</p>
+            <h2 className="mt-3 max-w-3xl text-3xl font-bold leading-tight tracking-[-0.045em] text-[#2F3B24] md:text-4xl">
               Пусть побочные продукты работают
             </h2>
+            <p className="mt-3 max-w-xl text-sm leading-6 text-[#5D6C5F]">Разместите предложение и найдите партнёров для повторного использования материалов.</p>
           </div>
-          <Link to="/add">
-            <span className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-white px-6 text-sm font-semibold text-[#173F35] transition-colors hover:bg-[#EAF3D7]">
-              Бесплатное объявление <Wheat size={17} strokeWidth={1.4} />
-            </span>
+          <Link to="/add" className="inline-flex min-h-14 shrink-0 items-center justify-center gap-3 rounded-full border border-white/90 bg-white/90 px-7 text-base font-extrabold text-[#354329] shadow-[0_12px_30px_rgba(42,57,34,.12)] transition-all hover:-translate-y-0.5 hover:bg-[#F2F6E9]">
+            Бесплатное объявление <Wheat size={18} strokeWidth={1.6} />
           </Link>
         </div>
       </section>

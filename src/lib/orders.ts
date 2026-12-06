@@ -252,67 +252,50 @@ export function scheduleDeliveryProgress(orderId: string) {
 
 
 export function getTrackingEvents(order: Order): TrackingEvent[] {
-  const events: TrackingEvent[] = [
+  const idx = STATUS_FLOW.indexOf(order.status);
+  const actualAt = (stage: number) => stage <= idx ? order.updatedAt : '';
+  return [
     {
       at: order.createdAt,
       title: 'Заказ оформлен',
       description: 'Покупатель создал заказ на платформе ЭкоЦикл.',
       place: 'Онлайн',
     },
-  ];
-
-  const idx = STATUS_FLOW.indexOf(order.status);
-
-  if (idx >= 1) {
-    events.push({
-      at: order.updatedAt,
+    {
+      at: actualAt(1),
       title: 'Оплата получена',
       description: 'Средства зарезервированы, комиссия удержана.',
       place: 'Платёжный шлюз (демо)',
-    });
-  }
-  if (idx >= 2) {
-    events.push({
-      at: order.updatedAt,
+    },
+    {
+      at: actualAt(2),
       title: 'Продавец уведомлён',
-      description: `«${order.sellerName}» получил уведомление и зачисление.`,
+      description: 'Продавец получил уведомление о новом заказе.',
       place: 'Кабинет продавца',
-    });
-  }
-  if (idx >= 3) {
-    events.push({
-      at: order.updatedAt,
+    },
+    {
+      at: actualAt(3),
       title: 'Сборка заказа',
       description: 'Продавец собирает и упаковывает товар.',
       place: 'Склад продавца',
-    });
-  }
-  if (idx >= 4) {
-    events.push({
-      at: order.updatedAt,
+    },
+    {
+      at: actualAt(4),
       title: 'Передано в доставку',
-      description: order.trackingNumber
-        ? `Трек-номер: ${order.trackingNumber}`
-        : 'Заказ передан службе доставки.',
+      description: order.trackingNumber ? `Трек-номер: ${order.trackingNumber}` : 'Заказ будет передан службе доставки после сборки.',
       place: 'Сортировочный центр',
-    });
-  }
-  if (idx >= 5) {
-    events.push({
-      at: order.updatedAt,
+    },
+    {
+      at: actualAt(5),
       title: 'В пути',
-      description: 'Груз следует в ваш регион.',
+      description: 'После передачи перевозчику груз отправится к покупателю.',
       place: 'Магистральная перевозка',
-    });
-  }
-  if (idx >= 6) {
-    events.push({
-      at: order.updatedAt,
-      title: 'Доставлено',
-      description: 'Получатель принял заказ. Сделка завершена.',
-      place: 'Адрес покупателя',
-    });
-  }
-
-  return events;
+    },
+    {
+      at: actualAt(6),
+      title: 'Доставлено покупателю',
+      description: 'Покупатель получил товар. Сделка завершена.',
+      place: 'Адрес получателя',
+    },
+  ];
 }

@@ -108,10 +108,9 @@ export const RegisterPage = () => {
     'w-full px-4 py-2.5 rounded-btn border border-white/85 bg-white/74 text-dark text-sm backdrop-blur-xl focus:border-sage focus:ring-2 focus:ring-sage/20 outline-none transition-all cursor-pointer shadow-[inset_0_1px_0_rgba(255,255,255,.85)]';
 
   return (
-    <div className="relative mx-auto max-w-5xl px-6 py-12 md:py-16">
-      <div className="pointer-events-none absolute inset-x-6 bottom-0 top-10 -z-10 overflow-hidden rounded-[36px] bg-[linear-gradient(180deg,rgba(255,255,255,0)_0%,rgba(235,241,221,.55)_48%,rgba(210,226,173,.72)_100%)]"></div>
-      <div className="mx-auto max-w-md">
-      <Card hover={false} className="glass-panel rounded-[32px] border-white/90 p-7 shadow-[0_20px_60px_rgba(37,45,28,.08)]">
+    <div className="auth-screen auth-screen-register">
+      <div className="auth-card-wrap mx-auto w-full max-w-xl">
+      <Card hover={false} className="glass-panel auth-card rounded-[32px] border border-white/90 p-7 sm:p-9 shadow-[0_20px_60px_rgba(37,45,28,.10)]">
         <h1 className="text-3xl font-bold text-dark mb-2 text-center tracking-tight">
           Регистрация
         </h1>
@@ -187,7 +186,7 @@ export const RegisterPage = () => {
             onChange={(e) => setForm({ ...form, company: e.target.value })}
           />
 
-          <Button type="submit" fullWidth disabled={loading} className="min-h-[54px] !bg-[#4F6035] !text-white !border-[#43522D] text-base font-bold shadow-[0_12px_28px_rgba(54,69,34,.24)]">
+          <Button type="submit" fullWidth disabled={loading} className="action-button-primary min-h-[56px] text-base font-extrabold">
             {loading ? 'Создаём аккаунт...' : 'Зарегистрироваться'}
           </Button>
         </form>

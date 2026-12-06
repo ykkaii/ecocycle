@@ -79,18 +79,12 @@ export const OrdersPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F6F7F1]">
-      <div className="border-b border-[#DDE5D8] bg-[#EAF3D7]/70">
-        <div className="mx-auto max-w-[1360px] px-5 py-12 lg:px-10">
-          <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-[#788B4A]">
-            Закупки
-          </p>
-          <h1 className="text-4xl font-bold tracking-[-0.04em] text-[#173F35]">
-            Заказы
-          </h1>
-          <p className="mt-3 max-w-2xl text-sm leading-6 text-[#52645D]">
-            Покупки, кабинет продавца и уведомления о новых заказах.
-          </p>
+    <div className="ecocycle-orders min-h-screen bg-[#F6F7F1]">
+      <div className="mx-auto max-w-[1360px] px-5 pt-7 lg:px-10 lg:pt-8">
+        <div className="glass-panel rounded-[30px] border border-white/90 px-5 py-6 shadow-[0_18px_48px_rgba(42,57,34,.06)] sm:px-7 sm:py-7">
+          <p className="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-[#788B4A]">Закупки</p>
+          <h1 className="max-w-3xl text-balance text-4xl font-bold leading-[1.05] tracking-[-0.045em] text-[#173F35] md:text-[2.6rem]">Заказы</h1>
+          <p className="mt-3 max-w-2xl text-sm leading-6 text-[#52645D] md:text-[15px]">Покупки, кабинет продавца и уведомления о новых заказах.</p>
         </div>
       </div>
       <div className="mx-auto max-w-[1360px] px-5 py-10 lg:px-10">

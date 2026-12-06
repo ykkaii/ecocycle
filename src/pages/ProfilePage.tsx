@@ -108,6 +108,9 @@ export const ProfilePage = () => {
   const [myProducts, setMyProducts] = useState<MyProduct[]>([]);
   const [listingsLoading, setListingsLoading] = useState(true);
   const [deleting, setDeleting] = useState<string | null>(null);
+  const [deletingAccount, setDeletingAccount] = useState(false);
+  const [accountDeleteError, setAccountDeleteError] = useState('');
+  const [showDeleteAccountModal, setShowDeleteAccountModal] = useState(false);
 
   // Заявки на переработку
   const [requests, setRequests] = useState<RecyclingRequest[]>([]);
@@ -182,6 +185,51 @@ export const ProfilePage = () => {
   const handleSignOut = async () => {
     await signOut();
     navigate('/');
+  };
+
+  const handleDeleteAccount = async () => {
+    setDeletingAccount(true);
+    setAccountDeleteError('');
+    try {
+      const { data: sessionResult, error: sessionError } = await supabase.auth.getSession();
+      const session = sessionResult.session;
+      if (sessionError || !session?.access_token) {
+        throw new Error('Сессия истекла. Войдите в аккаунт повторно и попробуйте ещё раз.');
+      }
+
+      const { error } = await supabase.functions.invoke('delete-account', {
+        body: {},
+        headers: { Authorization: `Bearer ${session.access_token}` },
+      });
+
+      if (error) {
+        const context = (error as any).context;
+        let serverMessage = '';
+        if (context instanceof Response) {
+          try {
+            const payload = await context.clone().json();
+            serverMessage = payload?.error || payload?.message || '';
+          } catch {
+            serverMessage = '';
+          }
+        } else if (context?.message) {
+          serverMessage = context.message;
+        }
+
+        const combined = `${error.message || ''} ${serverMessage}`.trim();
+        if (combined.toLowerCase().includes('failed to send a request') ||
+            combined.toLowerCase().includes('fetch')) {
+          throw new Error('Не удалось связаться с функцией удаления Supabase. Проверьте VITE_SUPABASE_URL, наличие функции delete-account в проекте и выполните: supabase functions deploy delete-account.');
+        }
+        throw new Error(serverMessage || error.message || 'Сервер не смог удалить аккаунт.');
+      }
+
+      await signOut();
+      navigate('/', { replace: true });
+    } catch (err: any) {
+      setAccountDeleteError(err?.message || 'Не удалось удалить аккаунт. Попробуйте позже.');
+      setDeletingAccount(false);
+    }
   };
 
   /* ---------- Редактирование профиля ---------- */
@@ -755,6 +803,69 @@ export const ProfilePage = () => {
           </div>
         )}
       </Card>
+
+      <section className="mt-8 rounded-[26px] border border-[#E6C7BD] bg-[#FFF9F7] p-5 sm:p-6">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="text-lg font-extrabold text-[#713D32]">Удаление аккаунта</h2>
+            <p className="mt-1 max-w-2xl text-sm leading-6 text-[#765B54]">
+              Удаление необратимо. Профиль, объявления и связанные обращения будут удалены.
+            </p>
+          </div>
+          <button type="button" disabled={deletingAccount} onClick={() => { setAccountDeleteError(''); setShowDeleteAccountModal(true); }}
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#A64F3F] bg-[#A64F3F] px-5 py-2.5 text-sm font-bold text-white shadow-[0_8px_20px_rgba(166,79,63,.18)] transition hover:bg-[#873D31] disabled:opacity-60">
+            <Trash2 size={16} /> {deletingAccount ? 'Удаляем аккаунт…' : 'Удалить аккаунт'}
+          </button>
+        </div>
+      </section>
+      {showDeleteAccountModal && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-[#172417]/45 p-4 backdrop-blur-sm"
+          role="presentation"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget && !deletingAccount) setShowDeleteAccountModal(false);
+          }}
+        >
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="delete-account-title"
+            className="w-full max-w-lg rounded-[30px] border border-white/90 bg-white/95 p-6 shadow-[0_28px_90px_rgba(27,42,24,.28)] backdrop-blur-2xl sm:p-8"
+          >
+            <div className="mb-5 grid size-12 place-items-center rounded-2xl bg-[#FCEBE6] text-[#A64F3F]">
+              <Trash2 size={22} />
+            </div>
+            <p className="text-xs font-extrabold uppercase tracking-[.16em] text-[#A64F3F]">Безвозвратное действие</p>
+            <h2 id="delete-account-title" className="mt-2 text-2xl font-extrabold tracking-tight text-[#293522]">Удалить аккаунт?</h2>
+            <p className="mt-3 text-sm leading-6 text-[#59675B]">
+              Профиль и связанные с ним объявления и данные аккаунта будут удалены. Восстановить их будет нельзя.
+            </p>
+            {accountDeleteError && (
+              <p role="alert" className="mt-5 rounded-2xl border border-[#E8BDB3] bg-[#FFF2EE] p-4 text-sm font-semibold leading-6 text-[#873D31]">
+                {accountDeleteError}
+              </p>
+            )}
+            <div className="mt-7 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+              <button
+                type="button"
+                disabled={deletingAccount}
+                onClick={() => setShowDeleteAccountModal(false)}
+                className="min-h-12 rounded-full border border-[#D8E1D2] bg-white px-6 text-sm font-bold text-[#42523A] hover:bg-[#F3F6ED] disabled:opacity-60"
+              >
+                Отмена
+              </button>
+              <button
+                type="button"
+                disabled={deletingAccount}
+                onClick={handleDeleteAccount}
+                className="min-h-12 rounded-full border border-[#873D31] bg-[#A64F3F] px-6 text-sm font-extrabold text-white shadow-[0_10px_24px_rgba(166,79,63,.2)] hover:bg-[#873D31] disabled:opacity-60"
+              >
+                {deletingAccount ? 'Удаляем аккаунт…' : 'Да, удалить аккаунт'}
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
     </div>
       </div>
   );

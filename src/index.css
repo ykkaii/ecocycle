@@ -1400,3 +1400,315 @@ input, select, textarea {
     width: 100% !important;
   }
 }
+
+
+/* V12 — cohesive full-viewport authentication screens and accessible notices */
+.auth-screen {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  margin-top: -72px;
+  min-height: 100dvh;
+  padding: calc(clamp(28px, 5vh, 64px) + 72px) clamp(16px, 4vw, 48px) clamp(28px, 5vh, 64px);
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 12% 18%, rgba(255,255,255,.92) 0%, rgba(255,255,255,0) 48%),
+    radial-gradient(ellipse at 88% 84%, rgba(201,222,155,.48) 0%, rgba(201,222,155,0) 50%),
+    linear-gradient(155deg, #FBFCF8 0%, #F2F6E9 48%, #E0EBC8 100%);
+}
+.auth-screen::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -12%;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 72% 12%, rgba(255,255,255,.76), transparent 38%),
+    radial-gradient(ellipse at 25% 92%, rgba(177,204,120,.20), transparent 42%);
+}
+.auth-card-wrap { position: relative; z-index: 1; }
+.auth-card {
+  background: rgba(255,255,255,.90) !important;
+  border: 1px solid rgba(255,255,255,.98) !important;
+  box-shadow: 0 24px 70px rgba(48,63,38,.12), inset 0 1px 0 rgba(255,255,255,.98) !important;
+  backdrop-filter: blur(24px) saturate(135%);
+  -webkit-backdrop-filter: blur(24px) saturate(135%);
+}
+.auth-card form { background: transparent !important; padding: 0 !important; box-shadow: none !important; }
+.auth-card label { color: #3D4D32 !important; font-weight: 750 !important; }
+.auth-card input, .auth-card select {
+  min-height: 52px;
+  background: #fff !important;
+  color: #263522 !important;
+  border: 1px solid #CBD7C2 !important;
+  box-shadow: 0 2px 6px rgba(44,59,35,.035) !important;
+}
+.auth-card input::placeholder { color: #829084 !important; opacity: 1; }
+.auth-card input:focus, .auth-card select:focus {
+  border-color: #788B4A !important;
+  box-shadow: 0 0 0 4px rgba(169,198,106,.22) !important;
+}
+.ecocycle-button.action-button-primary,
+.auth-card button[type="submit"],
+.feedback-panel button[type="submit"] {
+  display: inline-flex !important;
+  min-height: 56px !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  border: 1px solid #43522D !important;
+  border-radius: 999px !important;
+  background: #4F6035 !important;
+  color: #fff !important;
+  font-size: 16px !important;
+  font-weight: 850 !important;
+  letter-spacing: .005em;
+  text-shadow: 0 1px 1px rgba(0,0,0,.12);
+  box-shadow: 0 12px 28px rgba(54,69,34,.24), inset 0 1px 0 rgba(255,255,255,.15) !important;
+}
+.ecocycle-button.action-button-primary:hover,
+.auth-card button[type="submit"]:hover,
+.feedback-panel button[type="submit"]:hover {
+  background: #3F5029 !important;
+  color: #fff !important;
+}
+.status-banner {
+  display: block;
+  border-radius: 16px;
+  padding: 13px 15px;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.status-success {
+  color: #24452D !important;
+  background: #E8F2DE !important;
+  border: 1px solid #BBD0A4 !important;
+}
+.status-error {
+  color: #812F26 !important;
+  background: #FFF0ED !important;
+  border: 1px solid #E8B8AD !important;
+}
+.checkout-success-banner {
+  background: #E8F2DE !important;
+  border: 1px solid #BBD0A4 !important;
+  color: #24452D !important;
+  box-shadow: 0 8px 22px rgba(50,75,37,.08);
+}
+.checkout-success-banner p,
+.checkout-success-banner svg { color: #24452D !important; }
+.premium-activation-banner,
+.premium-activation-banner * {
+  color: #2F3B24 !important;
+}
+.ecocycle-orders, .ecocycle-delivery {
+  color: #29382D;
+}
+.ecocycle-orders .text-muted,
+.ecocycle-delivery .text-muted { color: #647267 !important; }
+.ecocycle-orders .bg-sage-light\/50,
+.ecocycle-orders .bg-sage-light\/40 {
+  background: #EAF2E0 !important;
+  color: #35452F !important;
+}
+.ecocycle-orders .bg-sage-light\/50 *,
+.ecocycle-orders .bg-sage-light\/40 * { color: #35452F; }
+.ecocycle-delivery .bg-\[\#F1F4EB\] { background: #F1F5E9 !important; }
+.ecocycle-delivery .text-\[\#89958F\] { color: #65756A !important; }
+.admin-glass { color: #29382D; }
+.admin-glass input, .admin-glass textarea, .admin-glass select {
+  color: #263522 !important;
+  background: #fff !important;
+}
+@media (max-width: 640px) {
+  .auth-screen { margin-top: -64px; min-height: 100dvh; padding: 88px 14px 36px; }
+  .auth-card { border-radius: 25px !important; padding: 22px !important; }
+  .auth-card h1 { font-size: 29px !important; }
+  .auth-card p { line-height: 1.55; }
+}
+
+.auth-card .ecocycle-button:not(.variant-ghost),
+.auth-card button[type="submit"] {
+  background-color: #4F6035 !important;
+  color: #FFFFFF !important;
+  border-color: #43522D !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+.auth-card .ecocycle-button:not(.variant-ghost):hover,
+.auth-card button[type="submit"]:hover {
+  background-color: #3F5029 !important;
+  color: #FFFFFF !important;
+}
+.auth-card .ecocycle-button:disabled,
+.auth-card button[type="submit"]:disabled {
+  background-color: #68764F !important;
+  color: #FFFFFF !important;
+}
+
+
+/* Mobile layout fixes: listing forms, operator workspace and home-cycle cards. */
+@media (max-width: 767px) {
+  .cycle-step-stack {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 1rem !important;
+    min-height: 0 !important;
+    width: 100% !important;
+    padding: 0 !important;
+  }
+  .cycle-step-card {
+    position: relative !important;
+    inset: auto !important;
+    left: auto !important;
+    top: auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    transform: none !important;
+    padding: 1.1rem !important;
+    border-radius: 24px !important;
+    box-sizing: border-box !important;
+  }
+  .cycle-step-card > div {
+    gap: .85rem !important;
+  }
+  .cycle-step-card h3 {
+    font-size: clamp(1.25rem, 6vw, 1.65rem) !important;
+    line-height: 1.15 !important;
+    overflow-wrap: anywhere;
+  }
+  .cycle-step-card p {
+    font-size: .9rem !important;
+    line-height: 1.5 !important;
+    overflow-wrap: anywhere;
+  }
+  main, main > *, main section {
+    min-width: 0;
+  }
+  main form, main form > *, main input, main select, main textarea {
+    min-width: 0;
+    max-width: 100%;
+  }
+  main .glass-panel {
+    border-radius: 22px !important;
+  }
+}
+
+
+/* Prevent text/content from overflowing form fields on desktop and mobile. */
+input,
+select,
+textarea {
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+input,
+select {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+textarea {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+label {
+  overflow-wrap: anywhere;
+}
+
+
+/* Unified framed form fields — consistent with profile and admin panels. */
+.eco-form-field {
+  min-width: 0;
+  padding: 11px 12px 12px;
+  border: 1px solid rgba(220, 228, 213, .95);
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(255,255,255,.92), rgba(249,251,246,.88));
+  box-shadow: 0 5px 16px rgba(48,58,35,.035), inset 0 1px 0 rgba(255,255,255,.95);
+}
+
+.eco-form-label {
+  display: block;
+  margin: 0 0 7px;
+  color: #515c3d;
+  font-size: 13px;
+  line-height: 1.35;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.eco-form-control {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 10px 13px;
+  border: 1px solid #e0e7d9;
+  border-radius: 13px;
+  background: #fff;
+  color: #303a26;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.45;
+  box-shadow: inset 0 1px 2px rgba(35,45,22,.025);
+  outline: none;
+  transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+}
+
+.eco-form-control::placeholder { color: #9aa597; opacity: 1; }
+.eco-form-control:focus {
+  border-color: #9aaa70;
+  box-shadow: 0 0 0 3px rgba(140,163,78,.13);
+}
+.eco-form-textarea {
+  min-height: 112px;
+  resize: vertical;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.eco-file-control {
+  min-height: 52px;
+  padding: 7px;
+  white-space: normal;
+}
+.eco-listing-form { display: grid; gap: 13px; }
+.eco-recycler-form { align-items: stretch; }
+.eco-recycler-form .eco-form-field { height: 100%; }
+.eco-recycler-form button { min-height: 52px; }
+
+@media (max-width: 640px) {
+  .eco-form-field { padding: 10px; border-radius: 16px; }
+  .eco-form-control { min-height: 46px; font-size: 14px; }
+  .eco-form-textarea { min-height: 120px; }
+  .eco-file-control { min-height: 56px; }
+}
+
+
+/* Recycling request form: framed controls aligned with profile/admin UI. */
+.eco-recycling-request-form .eco-form-field {
+  width: 100%;
+}
+.eco-recycling-request-form select,
+.eco-recycling-request-form textarea {
+  width: 100%;
+}
+.eco-recycling-request-form button[type="submit"] {
+  width: 100%;
+  min-height: 56px;
+  margin-top: 2px;
+}
+@media (min-width: 1024px) {
+  .eco-recycling-request-form {
+    gap: 16px;
+  }
+}

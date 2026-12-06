@@ -17,15 +17,36 @@ export const LoginPage = () => {
     setError('');
     setLoading(true);
 
+    const normalizedEmail = email.trim().toLowerCase();
+
+    // Check whether the account exists through a server-side Edge Function.
+    // The service-role key is never exposed to the browser.
+    const { data: accountCheck, error: accountCheckError } =
+      await supabase.functions.invoke('check-user-exists', {
+        body: { email: normalizedEmail },
+      });
+
+    if (accountCheckError) {
+      setError('Не удалось проверить аккаунт. Попробуйте ещё раз чуть позже.');
+      setLoading(false);
+      return;
+    }
+
+    if (!accountCheck?.exists) {
+      setError('Пользователь с таким email не зарегистрирован. Создайте аккаунт, нажав «Зарегистрироваться».');
+      setLoading(false);
+      return;
+    }
+
     const { error: signInError } = await supabase.auth.signInWithPassword({
-      email,
+      email: normalizedEmail,
       password,
     });
 
     if (signInError) {
       setError(
         signInError.message === 'Invalid login credentials'
-          ? 'Неверный email или пароль'
+          ? 'Аккаунт найден, но пароль неверный. Проверьте пароль и попробуйте ещё раз.'
           : signInError.message
       );
       setLoading(false);
@@ -37,10 +58,9 @@ export const LoginPage = () => {
   };
 
   return (
-    <div className="relative mx-auto max-w-5xl px-6 py-12 md:py-16">
-      <div className="pointer-events-none absolute inset-x-6 bottom-0 top-10 -z-10 overflow-hidden rounded-[36px] bg-[linear-gradient(180deg,rgba(255,255,255,0)_0%,rgba(235,241,221,.55)_48%,rgba(210,226,173,.72)_100%)]"></div>
-      <div className="mx-auto max-w-md">
-      <Card hover={false} className="glass-panel rounded-[32px] border-white/90 p-7 shadow-[0_20px_60px_rgba(37,45,28,.08)]">
+    <div className="auth-screen auth-screen-login">
+      <div className="auth-card-wrap mx-auto w-full max-w-md">
+      <Card hover={false} className="glass-panel auth-card rounded-[32px] border border-white/90 p-7 sm:p-9 shadow-[0_20px_60px_rgba(37,45,28,.10)]">
         <h1 className="text-3xl font-bold text-dark mb-2 text-center tracking-tight">
           Вход
         </h1>
@@ -74,7 +94,7 @@ export const LoginPage = () => {
             autoComplete="current-password"
           />
 
-          <Button type="submit" fullWidth disabled={loading} className="min-h-[54px] !bg-[#4F6035] !text-white !border-[#43522D] text-base font-bold shadow-[0_12px_28px_rgba(54,69,34,.24)]">
+          <Button type="submit" fullWidth disabled={loading} className="action-button-primary min-h-[56px] text-base font-extrabold">
             {loading ? 'Входим...' : 'Войти'}
           </Button>
         </form>
